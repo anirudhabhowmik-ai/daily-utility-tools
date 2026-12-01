@@ -128,6 +128,11 @@ const allTools: Tool[] = [
     category: "AI & Image Tools",
     href: "/tools/pencil-sketch",
   },
+  {
+    title: "Photo To Cartoon Converter",
+    category: "AI & Image Tools",
+    href: "/tools/photo-to-cartoon",
+  },
 
   // Text & Writing
   {
