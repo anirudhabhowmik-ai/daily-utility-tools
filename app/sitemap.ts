@@ -32,6 +32,7 @@ const standaloneTools = [
 
   // Stress Relief Games
   "/tools/stress-relief-punch-game",
+  "/tools/roast-my-profile",
 
   // Student Productivity
   "/tools/study-stopwatch",

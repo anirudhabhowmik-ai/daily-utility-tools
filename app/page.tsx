@@ -104,6 +104,11 @@ const allTools: Tool[] = [
     category: "Stress Relief Games",
     href: "/tools/stress-relief-punch-game",
   },
+  {
+    title: "Roast My Profile",
+    category: "Stress Relief Games",
+    href: "/tools/roast-my-profile",
+  },
 
   // Student Productivity
   {
