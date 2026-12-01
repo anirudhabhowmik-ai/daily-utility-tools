@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, DragEvent } from "react";
+// gifenc ships no type declarations, so silence the implicit-any error here.
+// @ts-ignore
 import { GIFEncoder, quantize, applyPalette } from "gifenc";
 import "./photo-to-gif.css";
 
