@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@react-three/fiber": "^9.8.2",
     "gifenc": "^1.0.3",
     "html2pdf.js": "^0.14.0",
     "jszip": "^3.10.2",
@@ -17,12 +18,14 @@
     "next": "16.4.6",
     "pdfjs-dist": "^4.10.38",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "typescript": "^5"

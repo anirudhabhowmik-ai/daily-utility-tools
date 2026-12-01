@@ -30,6 +30,9 @@ const standaloneTools = [
   "/tools/focus-test",
   "/tools/mental-math-challenge",
 
+  // Stress Relief Games
+  "/tools/stress-relief-punch-game",
+
   // Student Productivity
   "/tools/study-stopwatch",
   "/tools/pomodoro-study-timer",
