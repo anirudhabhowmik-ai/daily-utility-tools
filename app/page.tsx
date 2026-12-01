@@ -250,6 +250,11 @@ const allTools: Tool[] = [
     category: "Home Improvement",
     href: "/tools/pattern-aware-tile-calculator",
   },
+  {
+    title: "PVC Panel Calculator",
+    category: "Home Improvement",
+    href: "/tools/pvc-panel-calculator",
+  },
 
   // Privacy Tools
   {

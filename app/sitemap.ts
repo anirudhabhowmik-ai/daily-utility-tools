@@ -66,6 +66,7 @@ const standaloneTools = [
   "/tools/epoxy-floor-coating-calculator",
   "/tools/stair-carpet-calculator",
   "/tools/pattern-aware-tile-calculator",
+  "/tools/pvc-panel-calculator",
 
   // Privacy Tools
   "/tools/offline-image-redactor",
