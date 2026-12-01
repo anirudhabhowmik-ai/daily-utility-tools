@@ -14,6 +14,7 @@ const standaloneTools = [
   "/tools/ai-old-photo-restorer",
   "/tools/pencil-sketch",
   "/tools/photo-to-cartoon",
+  "/tools/photo-to-gif",
 
   // Text & Writing
   "/tools/fancy-text-generator",

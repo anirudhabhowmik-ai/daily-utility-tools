@@ -133,6 +133,11 @@ const allTools: Tool[] = [
     category: "AI & Image Tools",
     href: "/tools/photo-to-cartoon",
   },
+  {
+    title: "Photo To GIF Converter",
+    category: "AI & Image Tools",
+    href: "/tools/photo-to-gif",
+  },
 
   // Text & Writing
   {
