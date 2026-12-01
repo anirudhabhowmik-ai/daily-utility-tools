@@ -58,6 +58,7 @@ const standaloneTools = [
   // Digital Planning
   "/tools/stamp-generator",
   "/tools/calligraphy-practice-sheet-generator",
+  "/tools/custom-lottery-builder",
 
   // Home Improvement
   "/tools/board-and-batten",

@@ -218,6 +218,11 @@ const allTools: Tool[] = [
     category: "Digital Planning",
     href: "/tools/calligraphy-practice-sheet-generator",
   },
+  {
+    title: "Custom Lottery Builder",
+    category: "Digital Planning",
+    href: "/tools/custom-lottery-builder",
+  },
 
   // Home Improvement
   {
@@ -412,7 +417,7 @@ export default function Home() {
       <div className="tools-section-heading" id="tools">
         <div>
           <p className="section-eyebrow">THE TOOLBOX</p>
-          <h2>Find your next useful thing</h2>
+          <h4>Find your next useful thing</h4>
         </div>
 
         <p>Simple, focused tools for the little jobs that add up.</p>
