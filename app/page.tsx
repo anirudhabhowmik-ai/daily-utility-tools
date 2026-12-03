@@ -223,12 +223,6 @@ const allTools: Tool[] = [
     category: "Digital Planning",
     href: "/tools/calligraphy-practice-sheet-generator",
   },
-  {
-    title: "Custom Lottery Builder",
-    category: "Digital Planning",
-    href: "/tools/custom-lottery-builder",
-  },
-
   // Home Improvement
   {
     title: "Board & Batten Calculator",
@@ -259,6 +253,11 @@ const allTools: Tool[] = [
     title: "PVC Panel Calculator",
     category: "Home Improvement",
     href: "/tools/pvc-panel-calculator",
+  },
+  {
+    title: "Will It Fit?",
+    category: "Home Improvement",
+    href: "/tools/will-it-fit",
   },
 
   // Privacy Tools
@@ -300,6 +299,16 @@ const allTools: Tool[] = [
     title: "Photo to Pixel Art Converter",
     category: "Creators",
     href: "/tools/photo-to-pixel-art-converter",
+  },
+  {
+    title: "Custom Lottery Builder",
+    category: "Digital Planning",
+    href: "/tools/custom-lottery-builder",
+  },
+  {
+    title: "Fake Chat Generator",
+    category: "Digital Planning",
+    href: "/tools/fake-chat-generator",
   },
 
   // Business

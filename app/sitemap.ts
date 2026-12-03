@@ -59,7 +59,6 @@ const standaloneTools = [
   // Digital Planning
   "/tools/stamp-generator",
   "/tools/calligraphy-practice-sheet-generator",
-  "/tools/custom-lottery-builder",
 
   // Home Improvement
   "/tools/board-and-batten",
@@ -68,6 +67,7 @@ const standaloneTools = [
   "/tools/stair-carpet-calculator",
   "/tools/pattern-aware-tile-calculator",
   "/tools/pvc-panel-calculator",
+  "/tools/will-it-fit",
 
   // Privacy Tools
   "/tools/offline-image-redactor",
@@ -81,6 +81,8 @@ const standaloneTools = [
   // Creators
   "/tools/photo-to-coloring-page-converter",
   "/tools/photo-to-pixel-art-converter",
+  "/tools/custom-lottery-builder",
+  "/tools/fake-chat-generator",
 
   // Business
   "/tools/freelancer-scope-guard",
