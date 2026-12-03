@@ -18,6 +18,7 @@ const standaloneTools = [
 
   // Text & Writing
   "/tools/fancy-text-generator",
+  "/tools/word-character-counter",
 
   // Brain Games
   "/tools/reaction-speed-test",

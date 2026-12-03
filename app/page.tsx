@@ -50,6 +50,11 @@ const allTools: Tool[] = [
     category: "Text & Writing",
     href: "/tools/fancy-text-generator",
   },
+  {
+    title: "Word & Character Counter",
+    category: "Text & Writing",
+    href: "/tools/word-character-counter",
+  },
 
   // Brain Games
   {
