@@ -327,25 +327,20 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/barcode-generator",
   },
+  {
+    title: "QR Code Generator",
+    category: "Business",
+    href: "/tools/qr-code-generator",
+  },
+  {
+    title: "wifi QR Code Generator",
+    category: "Business",
+    href: "/tools/wifi-qr-code-generator",
+  },
   // {
-  //   title: "QR Code Generator",
+  //   title: "vCard QR Code Generator",
   //   category: "Business",
-  //   href: "/tools/qr-code-generator",
-  // },
-  // {
-  //   title: "wifi QR Code Generator",
-  //   category: "Business",
-  //   href: "/tools/wifi-qr-code-generator",
-  // },
-  // {
-  //   title: "QR Code Scanner",
-  //   category: "Business",
-  //   href: "/tools/qr-code-scanner",
-  // },
-  // {
-  //   title: "Barcode Scanner",
-  //   category: "Business",
-  //   href: "/tools/barcode-scanner",
+  //   href: "/tools/vcard-qr-generator",
   // },
   // {
   //   title: "Bulk QR Code Generator",
@@ -358,9 +353,14 @@ const allTools: Tool[] = [
   //   href: "/tools/bulk-barcode-generator",
   // },
   // {
-  //   title: "vCard QR Code Generator",
+  //   title: "QR Code Scanner",
   //   category: "Business",
-  //   href: "/tools/vcard-qr-generator",
+  //   href: "/tools/qr-code-scanner",
+  // },
+  // {
+  //   title: "Barcode Scanner",
+  //   category: "Business",
+  //   href: "/tools/barcode-scanner",
   // },
 
   // Woodworking
