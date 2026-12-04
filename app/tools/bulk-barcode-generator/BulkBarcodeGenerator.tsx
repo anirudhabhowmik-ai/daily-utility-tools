@@ -2,13 +2,45 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, DragEvent, KeyboardEvent } from "react";
-import bwipjs from "bwip-js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore -- bwip-js exports a CommonJS-style namespace
+import bwipjsModule from "bwip-js";
 import JSZip from "jszip";
 import ToolShell from "../ToolShell";
 
 /* -------------------------------------------------------------------------- */
 /*  Types                                                                      */
 /* -------------------------------------------------------------------------- */
+
+type BwipOptions = {
+  bcid: string;
+  text: string;
+  scale?: number;
+  scaleX?: number;
+  scaleY?: number;
+  width?: number;
+  height?: number;
+  includetext?: boolean;
+  textxalign?: "offleft" | "left" | "center" | "right" | "offright" | "justify";
+  textsize?: number;
+  textcolor?: string;
+  barcolor?: string;
+  backgroundcolor?: string;
+  rotate?: "N" | "R" | "L" | "I";
+  paddingwidth?: number;
+  paddingheight?: number;
+  [option: string]: string | number | boolean | undefined;
+};
+
+type BwipApi = {
+  toCanvas: (
+    canvas: HTMLCanvasElement | string,
+    options: BwipOptions
+  ) => HTMLCanvasElement;
+  toSVG?: (options: BwipOptions) => string;
+};
+
+const bwipjs = bwipjsModule as unknown as BwipApi;
 
 type BarcodeItem = {
   id: number;
@@ -300,8 +332,6 @@ const FORMAT_GROUPS: FormatDef["group"][] = ["Retail", "Linear", "2D"];
 /* -------------------------------------------------------------------------- */
 /*  Utility helpers                                                            */
 /* -------------------------------------------------------------------------- */
-
-type BwipOptions = Parameters<typeof bwipjs.toCanvas>[1];
 
 function hexWithoutHash(color: string) {
   return color.replace("#", "").toUpperCase();
