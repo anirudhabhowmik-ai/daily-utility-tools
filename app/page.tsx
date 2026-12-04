@@ -337,11 +337,11 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/wifi-qr-code-generator",
   },
-  // {
-  //   title: "vCard QR Code Generator",
-  //   category: "Business",
-  //   href: "/tools/vcard-qr-generator",
-  // },
+  {
+    title: "vCard QR Code Generator",
+    category: "Business",
+    href: "/tools/vcard-qr-generator",
+  },
   // {
   //   title: "Bulk QR Code Generator",
   //   category: "Business",
