@@ -322,6 +322,46 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/freelancer-scope-guard",
   },
+  {
+    title: "Barcode Generator",
+    category: "Business",
+    href: "/tools/barcode-generator",
+  },
+  // {
+  //   title: "QR Code Generator",
+  //   category: "Business",
+  //   href: "/tools/qr-code-generator",
+  // },
+  // {
+  //   title: "wifi QR Code Generator",
+  //   category: "Business",
+  //   href: "/tools/wifi-qr-code-generator",
+  // },
+  // {
+  //   title: "QR Code Scanner",
+  //   category: "Business",
+  //   href: "/tools/qr-code-scanner",
+  // },
+  // {
+  //   title: "Barcode Scanner",
+  //   category: "Business",
+  //   href: "/tools/barcode-scanner",
+  // },
+  // {
+  //   title: "Bulk QR Code Generator",
+  //   category: "Business",
+  //   href: "/tools/bulk-qr-code-generator",
+  // },
+  // {
+  //   title: "Bulk Barcode Generator",
+  //   category: "Business",
+  //   href: "/tools/bulk-barcode-generator",
+  // },
+  // {
+  //   title: "vCard QR Code Generator",
+  //   category: "Business",
+  //   href: "/tools/vcard-qr-generator",
+  // },
 
   // Woodworking
   {

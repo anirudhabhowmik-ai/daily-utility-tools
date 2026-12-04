@@ -87,6 +87,14 @@ const standaloneTools = [
 
   // Business
   "/tools/freelancer-scope-guard",
+  "/tools/barcode-generator",
+  // "/tools/qr-code-generator",
+  // "/tools/wifi-qr-code-generator",
+  // "/tools/qr-code-scanner",
+  // "/tools/barcode-scanner",
+  // "/tools/bulk-qr-code-generator",
+  // "/tools/bulk-barcode-generator",
+  // "/tools/vcard-qr-generator",
 
   // Woodworking
   "/tools/board-feet-calculator",
