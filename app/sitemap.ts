@@ -91,8 +91,8 @@ const standaloneTools = [
   "/tools/qr-code-generator",
   "/tools/wifi-qr-code-generator",
   "/tools/vcard-qr-generator",
-  // "/tools/bulk-qr-code-generator",
-  // "/tools/bulk-barcode-generator",
+  "/tools/bulk-qr-code-generator",
+  "/tools/bulk-barcode-generator",
   // "/tools/qr-code-scanner",
   // "/tools/barcode-scanner",
 

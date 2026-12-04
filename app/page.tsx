@@ -342,16 +342,16 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/vcard-qr-generator",
   },
-  // {
-  //   title: "Bulk QR Code Generator",
-  //   category: "Business",
-  //   href: "/tools/bulk-qr-code-generator",
-  // },
-  // {
-  //   title: "Bulk Barcode Generator",
-  //   category: "Business",
-  //   href: "/tools/bulk-barcode-generator",
-  // },
+  {
+    title: "Bulk QR Code Generator",
+    category: "Business",
+    href: "/tools/bulk-qr-code-generator",
+  },
+  {
+    title: "Bulk Barcode Generator",
+    category: "Business",
+    href: "/tools/bulk-barcode-generator",
+  },
   // {
   //   title: "QR Code Scanner",
   //   category: "Business",
