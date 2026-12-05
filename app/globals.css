@@ -4879,3 +4879,224 @@ main.container {
     padding: 0.4rem 0.7rem;
   }
 }
+
+.suite-workspace-intro {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 2.5vw, 24px);
+  border: 1px solid rgba(255, 90, 31, 0.14);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(255, 90, 31, 0.12), transparent 35%),
+    linear-gradient(125deg, #ffffff 0%, #fffaf7 58%, #f8fbff 100%);
+  box-shadow: 0 10px 28px rgba(23, 32, 51, 0.045);
+}
+
+.suite-workspace-intro > div {
+  min-width: 0;
+}
+
+.suite-local-badge {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.suite-grid {
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 20px);
+}
+
+.suite-card,
+.suite-output {
+  position: relative;
+  overflow: hidden;
+  border-color: #e3e8f0;
+  border-radius: 19px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 90, 31, 0.035), transparent 36%),
+    linear-gradient(155deg, #ffffff 0%, #fcfdff 100%);
+  box-shadow:
+    0 8px 24px rgba(23, 32, 51, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 180ms ease;
+}
+
+.suite-card::before,
+.suite-output::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #ff8256, #ff5a1f 65%, #e84014);
+  content: "";
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+
+.suite-card:hover,
+.suite-output:hover {
+  border-color: #f0c4b1;
+  box-shadow: 0 14px 32px rgba(23, 32, 51, 0.075);
+  transform: translateY(-2px);
+}
+
+.suite-card:hover::before,
+.suite-output:hover::before,
+.suite-card:focus-within::before,
+.suite-output:focus-within::before {
+  opacity: 1;
+}
+
+.suite-card:focus-within,
+.suite-output:focus-within {
+  border-color: rgba(255, 90, 31, 0.42);
+  box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.08), 0 12px 28px rgba(23, 32, 51, 0.06);
+}
+
+.suite-card h3,
+.suite-output h3 {
+  color: #172033;
+  font-size: clamp(15px, 1.2vw, 17px);
+  font-weight: 750;
+}
+
+.suite-field {
+  gap: 7px;
+  margin-bottom: 15px;
+  color: #263248;
+  font-size: 12px;
+}
+
+.suite-field .tool-input {
+  border-radius: 12px;
+}
+
+.suite-field input[type="range"] {
+  min-height: 28px;
+  accent-color: var(--accent);
+}
+
+.suite-check {
+  min-height: 36px;
+  padding: 7px 10px;
+  border: 1px solid #e8ebf1;
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.suite-message {
+  border-radius: 12px;
+  line-height: 1.55;
+}
+
+.suite-actions {
+  gap: 10px;
+}
+
+.suite-data-table-wrap {
+  width: 100%;
+  overflow: auto;
+  border: 1px solid #e5e9f0;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.suite-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.suite-data-table th,
+.suite-data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.suite-data-table th {
+  color: #586477;
+  background: #f7f8fb;
+  font-weight: 750;
+}
+
+.suite-data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.suite-history {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e8ebf1;
+}
+
+.suite-history h4 {
+  margin: 0 0 2px;
+  color: #586477;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.suite-history .tool-secondary-button {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.suite-notepad-find {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #e8ebf1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.suite-notepad-find .suite-field {
+  margin-bottom: 0;
+}
+
+.suite-notepad-find .tool-secondary-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+@media (max-width: 720px) {
+  .suite-workspace-intro {
+    align-items: flex-start;
+    border-radius: 16px;
+  }
+
+  .suite-local-badge {
+    white-space: normal;
+  }
+
+  .suite-card:hover,
+  .suite-output:hover {
+    transform: none;
+  }
+
+  .suite-notepad-find {
+    grid-template-columns: 1fr;
+  }
+
+  .suite-notepad-find .tool-secondary-button {
+    grid-column: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suite-card,
+  .suite-output,
+  .suite-card::before,
+  .suite-output::before {
+    transition: none;
+  }
+}

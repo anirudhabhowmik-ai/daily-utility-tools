@@ -15,7 +15,7 @@ export default function Page() {
     summary="Enlarge images with an optional Swin2SR super-resolution model that runs in your browser, or use smooth Canvas interpolation for a quick 2×–4× size change. These methods have different limits and are labeled separately."
     highlights={[
       "Choose AI 2× super-resolution or non-AI smooth resizing up to 4×.",
-      "Preview and download the result as PNG.",
+      "Preview and export as PNG, JPEG or WebP with adjustable lossy quality.",
       "Process the selected image locally in the browser.",
       "AI mode downloads model files from a CDN/model host on first use.",
     ]}
@@ -23,7 +23,7 @@ export default function Page() {
       "Choose an image up to 20 MB.",
       "Select AI super-resolution or smooth browser resize.",
       "For smooth resizing, choose a 2×, 3× or 4× scale; AI mode uses its fixed 2× model.",
-      "Run the upscaler, review the result and download its PNG file.",
+      "Run the upscaler, review the result and choose PNG, JPEG or WebP for export.",
     ]}
     faqs={[
       { question: "Does smooth resizing add new image detail?", answer: "No. Canvas interpolation enlarges pixels smoothly but cannot recreate information missing from the source. AI mode estimates detail and can make mistakes." },

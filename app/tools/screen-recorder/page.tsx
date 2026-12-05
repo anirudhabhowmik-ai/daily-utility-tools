@@ -15,14 +15,15 @@ export default function Page() {
     summary="Capture a screen, window or browser tab after granting the browser permission. Preview the recording and download it in the actual format reported by your browser."
     highlights={[
       "Use the browser's screen-sharing permission dialog to choose a display, window or tab.",
+      "Choose standard or high recording bitrate, and pause and resume as needed.",
       "Request system audio when the browser and chosen source support it.",
       "Review the recorded clip before downloading.",
       "The recording is created in the browser and is not uploaded by this tool.",
     ]}
     steps={[
-      "Choose whether to request system audio.",
+      "Choose standard or high quality and whether to request system audio.",
       "Press Choose screen and record, then select what you want to share in the browser prompt.",
-      "Stop the recording from this page or stop sharing from the browser's screen-sharing control.",
+      "Pause or resume while recording, then stop from this page or stop sharing from the browser's control.",
       "Preview and download the recording using the detected format label.",
     ]}
     faqs={[

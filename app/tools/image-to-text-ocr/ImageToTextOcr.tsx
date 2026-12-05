@@ -36,6 +36,7 @@ export default function ImageToTextOcr() {
   const [file, setFile] = useState<File | null>(null);
   const [cropTop, setCropTop] = useState(0);
   const [cropHeight, setCropHeight] = useState(100);
+  const [contrast, setContrast] = useState(1);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -56,6 +57,7 @@ export default function ImageToTextOcr() {
     setFile(null);
     setCropTop(0);
     setCropHeight(100);
+    setContrast(1);
     setText("");
     setBusy(false);
     setProgress("");
@@ -147,6 +149,9 @@ export default function ImageToTextOcr() {
       rgb[target++] = rgba[source + 1];
       rgb[target++] = rgba[source + 2];
     }
+    for (let index = 0; index < rgb.length; index += 1) {
+      rgb[index] = Math.max(0, Math.min(255, Math.round((rgb[index] - 128) * contrast + 128)));
+    }
     const workerUrl = URL.createObjectURL(new Blob([OCR_WORKER], { type: "text/javascript" }));
     workerUrlRef.current = workerUrl;
     let worker: Worker;
@@ -206,10 +211,21 @@ export default function ImageToTextOcr() {
     }
   }
 
+  function downloadText() {
+    if (!text) return;
+    const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "recognized-text.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Recognized text downloaded.");
+  }
+
   return (
     <ToolShell title="Image to Text OCR" wide onReset={reset}>
       <div className="suite-workspace">
-        <div className="suite-workspace-intro"><div><span className="suite-eyebrow">LOCAL OCR · PRIVATE BY DESIGN</span><p>Read a short printed line from an image with an on-device model. Crop the vertical band first to focus on the text you want.</p></div><span className="suite-local-badge">Image stays in browser</span></div>
+        <div className="suite-workspace-intro"><div><span className="suite-eyebrow">LOCAL OCR · PRIVATE BY DESIGN</span><p>Read a short printed line from an image with an on-device model. Crop the image and adjust contrast to focus on the text you want.</p></div><span className="suite-local-badge">Image stays in browser</span></div>
         <div className="suite-grid">
           <section className="suite-card">
             <h3>Image and crop</h3>
@@ -219,6 +235,7 @@ export default function ImageToTextOcr() {
             {file && <>
               <label className="suite-field">Crop top <b>{cropTop}%</b><input type="range" min="0" max={Math.max(0, 100 - cropHeight)} step="1" value={cropTop} onChange={(event) => setCropTop(Number(event.target.value))} /></label>
               <label className="suite-field">Crop height <b>{cropHeight}%</b><input type="range" min="10" max="100" step="1" value={cropHeight} onChange={(event) => { const value = Number(event.target.value); setCropHeight(value); setCropTop((topValue) => Math.min(topValue, 100 - value)); }} /></label>
+              <label className="suite-field">Text contrast · {contrast.toFixed(1)}×<input type="range" min="0.6" max="1.8" step="0.1" value={contrast} onChange={(event) => setContrast(Number(event.target.value))} /></label>
             </>}
             <button type="button" className="btn" disabled={!file || busy} onClick={recognize}>{busy ? "Reading text…" : "Recognize printed text"}</button>
             {progress && <p className="suite-message" role="status">{progress}</p>}
@@ -226,7 +243,7 @@ export default function ImageToTextOcr() {
           <section className="suite-card">
             <h3>Recognized text</h3>
             <label className="suite-field">Editable result<textarea className="tool-input suite-code-input" rows={8} value={text} onChange={(event) => setText(event.target.value)} placeholder="Recognized text will appear here. Review it for OCR errors." /></label>
-            <button className="tool-secondary-button" type="button" disabled={!text} onClick={() => void copyText()}>Copy text</button>
+            <div className="suite-actions"><button className="tool-secondary-button" type="button" disabled={!text} onClick={() => void copyText()}>Copy text</button><button className="tool-secondary-button" type="button" disabled={!text} onClick={downloadText}>Download .txt</button></div>
             {(error || status) && <p className={`suite-message${error ? " is-error" : ""}`} role={error ? "alert" : "status"}>{error || status}</p>}
           </section>
         </div>

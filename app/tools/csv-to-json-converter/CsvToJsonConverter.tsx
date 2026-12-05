@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ToolShell from "../ToolShell";
 
-function parseCsv(source: string): string[][] {
+function parseCsv(source: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
@@ -23,7 +23,7 @@ function parseCsv(source: string): string[][] {
       quoted = true;
     } else if (character === '"') {
       throw new Error(`Unexpected quote near character ${index + 1}.`);
-    } else if (character === ",") {
+    } else if (character === delimiter) {
       row.push(field);
       field = "";
     } else if (character === "\n" || character === "\r") {
@@ -70,6 +70,7 @@ export default function CsvToJsonConverter() {
   const [csv, setCsv] = useState("");
   const [hasHeaders, setHasHeaders] = useState(true);
   const [inferTypes, setInferTypes] = useState(false);
+  const [delimiter, setDelimiter] = useState(",");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -80,7 +81,7 @@ export default function CsvToJsonConverter() {
     try {
       if (!csv.trim()) throw new Error("Paste CSV data to convert.");
       if (new Blob([csv]).size > 5 * 1024 * 1024) throw new Error("CSV input is limited to 5 MB.");
-      const rows = parseCsv(csv.replace(/^\uFEFF/, ""));
+      const rows = parseCsv(csv.replace(/^\uFEFF/, ""), delimiter);
       const headers = hasHeaders ? [...rows[0]] : rows[0].map((_, index) => `Column ${index + 1}`);
       const data = hasHeaders ? rows.slice(1) : rows;
       const widestRow = Math.max(headers.length, ...data.map((item) => item.length));
@@ -109,11 +110,11 @@ export default function CsvToJsonConverter() {
   }
 
   return (
-    <ToolShell title="CSV to JSON Converter" wide onReset={() => { setCsv(""); setOutput(""); setError(""); setStatus(""); setHasHeaders(true); setInferTypes(false); }}>
+    <ToolShell title="CSV to JSON Converter" wide onReset={() => { setCsv(""); setOutput(""); setError(""); setStatus(""); setHasHeaders(true); setInferTypes(false); setDelimiter(","); }}>
       <div className="suite-workspace">
         <div className="suite-workspace-intro"><div><span className="suite-eyebrow">CSV CONVERTER · PRIVATE BY DESIGN</span><p>Convert comma-separated rows into JSON objects with quoted-field support and optional type inference.</p></div><span className="suite-local-badge">Runs locally</span></div>
         <div className="suite-grid">
-          <section className="suite-card"><h3>CSV input</h3><label className="suite-field"><span>Paste CSV data · maximum 5 MB</span><textarea className="tool-input suite-code-input" rows={13} value={csv} onChange={(event) => { setCsv(event.target.value); setError(""); setStatus(""); }} placeholder={'name,city,note\nAda,London,"Works with commas, too"'} /></label><label className="suite-check"><input type="checkbox" checked={hasHeaders} onChange={(event) => setHasHeaders(event.target.checked)} /> First row contains column names</label><label className="suite-check"><input type="checkbox" checked={inferTypes} onChange={(event) => setInferTypes(event.target.checked)} /> Infer numbers, booleans, and empty values</label><p className="suite-muted">Quoted commas, escaped quotes, and newlines inside quoted fields are supported.</p><button type="button" className="btn" onClick={convert}>Convert to JSON</button></section>
+          <section className="suite-card"><h3>CSV input</h3><label className="suite-field"><span>Paste CSV data · maximum 5 MB</span><textarea className="tool-input suite-code-input" rows={13} value={csv} onChange={(event) => { setCsv(event.target.value); setError(""); setStatus(""); }} placeholder={'name,city,note\nAda,London,"Works with commas, too"'} /></label><label className="suite-field"><span>Column delimiter</span><select className="tool-input" value={delimiter} onChange={(event) => setDelimiter(event.target.value)}><option value=",">Comma (,)</option><option value=";">Semicolon (;)</option><option value={"\t"}>Tab (TSV)</option></select></label><label className="suite-check"><input type="checkbox" checked={hasHeaders} onChange={(event) => setHasHeaders(event.target.checked)} /> First row contains column names</label><label className="suite-check"><input type="checkbox" checked={inferTypes} onChange={(event) => setInferTypes(event.target.checked)} /> Infer numbers, booleans, and empty values</label><p className="suite-muted">Quoted fields, escaped quotes, and newlines inside quoted fields are supported for the selected delimiter.</p><button type="button" className="btn" onClick={convert}>Convert to JSON</button></section>
           <section className="suite-card"><h3>JSON output</h3><textarea className="tool-input suite-code-input" rows={13} readOnly value={output} placeholder="A JSON array of row objects will appear here."/><div className="suite-actions"><button type="button" className="tool-secondary-button" disabled={!output} onClick={() => void copy()}>Copy JSON</button><button type="button" className="tool-secondary-button" disabled={!output} onClick={() => { const url = URL.createObjectURL(new Blob([output], { type: "application/json;charset=utf-8" })); const anchor = document.createElement("a"); anchor.href = url; anchor.download = "converted.json"; anchor.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000); }}>Download JSON</button></div>{(error || status) && <p className={`suite-message${error ? " is-error" : ""}`} role={error ? "alert" : "status"}>{error || status}</p>}</section>
         </div>
       </div>

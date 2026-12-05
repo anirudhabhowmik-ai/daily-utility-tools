@@ -29,6 +29,8 @@ self.onmessage = async ({ data: message }) => {
 
 type WorkerMessage = { type: "progress"; value?: number; file?: string } | { type: "done"; width: number; height: number; channels: number; pixels: Uint8ClampedArray } | { type: "error"; message: string };
 type Method = "smooth" | "ai";
+type ExportFormat = "png" | "jpeg" | "webp";
+const exportMimeTypes: Record<ExportFormat, string> = { png: "image/png", jpeg: "image/jpeg", webp: "image/webp" };
 
 function putOutput(canvas: HTMLCanvasElement, message: Extract<WorkerMessage, { type: "done" }>) {
   canvas.width = message.width;
@@ -57,8 +59,11 @@ export default function ImageUpscaler() {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [resultUrl, setResultUrl] = useState("");
+  const [resultFormat, setResultFormat] = useState<ExportFormat>("png");
+  const [format, setFormat] = useState<ExportFormat>("png");
   const [method, setMethod] = useState<Method>("ai");
   const [scale, setScale] = useState(2);
+  const [quality, setQuality] = useState(90);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
@@ -91,8 +96,11 @@ export default function ImageUpscaler() {
     setFile(null);
     setPreviewUrl("");
     setResultUrl("");
+    setResultFormat("png");
+    setFormat("png");
     setMethod("ai");
     setScale(2);
+    setQuality(90);
     setBusy(false);
     setProgress("");
     setError("");
@@ -116,7 +124,7 @@ export default function ImageUpscaler() {
     setPreviewUrl(URL.createObjectURL(selected));
   }
 
-  async function smoothUpscale(selected: File, runId: number) {
+  async function smoothUpscale(selected: File, runId: number, format: ExportFormat, outputQuality: number) {
     if (typeof createImageBitmap !== "function") throw new Error("This browser cannot decode images for resizing.");
     const bitmap = await createImageBitmap(selected);
     try {
@@ -131,11 +139,17 @@ export default function ImageUpscaler() {
       if (!context) throw new Error("Canvas processing is unavailable.");
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = "high";
+      if (format === "jpeg") {
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, width, height);
+      }
       context.drawImage(bitmap, 0, 0, width, height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (!blob) throw new Error("The browser could not create the upscaled PNG.");
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, exportMimeTypes[format], outputQuality));
+      if (!blob) throw new Error(`The browser could not export the upscaled ${format.toUpperCase()} image.`);
+      if (blob.type !== exportMimeTypes[format]) throw new Error(`${format.toUpperCase()} export is not supported by this browser. Choose another format.`);
       if (runIdRef.current === runId) {
         setResultUrl(URL.createObjectURL(blob));
+        setResultFormat(format);
         setStatus(`Smooth browser resize complete · ${width} × ${height}px · ${factor < scale ? `${factor.toFixed(2)}× (limited to 40 MP)` : `${scale}×`}`);
       }
     } finally {
@@ -143,7 +157,7 @@ export default function ImageUpscaler() {
     }
   }
 
-  async function upscaleWithAi(selected: File, runId: number) {
+  async function upscaleWithAi(selected: File, runId: number, format: ExportFormat, outputQuality: number) {
     if (typeof Worker === "undefined" || typeof createImageBitmap !== "function") throw new Error("This browser does not support the worker and image APIs required for local AI upscaling.");
     const bitmap = await createImageBitmap(selected);
     const ratio = Math.min(1, 512 / Math.max(bitmap.width, bitmap.height));
@@ -184,15 +198,17 @@ export default function ImageUpscaler() {
             const output = document.createElement("canvas");
             putOutput(output, message);
             output.toBlob((blob) => {
-              if (!blob) reject(new Error("The AI result could not be exported."));
+              if (!blob) reject(new Error(`The AI result could not be exported as ${format.toUpperCase()}.`));
+              else if (blob.type !== exportMimeTypes[format]) reject(new Error(`${format.toUpperCase()} export is not supported by this browser. Choose another format.`));
               else {
                 if (runIdRef.current === runId) {
                   setResultUrl(URL.createObjectURL(blob));
+                  setResultFormat(format);
                   setStatus(`AI super-resolution complete · ${message.width} × ${message.height}px · model input capped at 512 px`);
                 }
                 resolve();
               }
-            }, "image/png");
+            }, exportMimeTypes[format], outputQuality);
           } catch (caught) {
             reject(caught instanceof Error ? caught : new Error("The AI result could not be prepared."));
           }
@@ -219,9 +235,11 @@ export default function ImageUpscaler() {
     setStatus("");
     setProgress("");
     setResultUrl("");
+    const outputFormat = format;
+    const outputQuality = quality / 100;
     try {
-      if (method === "ai") await upscaleWithAi(file, runId);
-      else await smoothUpscale(file, runId);
+      if (method === "ai") await upscaleWithAi(file, runId, outputFormat, outputQuality);
+      else await smoothUpscale(file, runId, outputFormat, outputQuality);
     } catch (caught) {
       if (runIdRef.current === runId) setError(method === "ai"
         ? `AI upscaling failed. Check your internet connection, browser memory and model support. ${caught instanceof Error ? caught.message : ""}`
@@ -245,8 +263,10 @@ export default function ImageUpscaler() {
             <h3>Image and method</h3>
             <label className="suite-field">Image file<input ref={fileInput} className="tool-input" type="file" accept="image/*" disabled={busy} onChange={(event) => chooseFile(event.currentTarget.files?.[0])} /></label>
             <p className="suite-muted">{file ? `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB` : "Image limit: 20 MB"}</p>
-            <label className="suite-field">Upscaling method<select className="tool-input" value={method} onChange={(event) => setMethod(event.target.value as Method)}><option value="ai">AI super-resolution · 2×</option><option value="smooth">Smooth browser resize</option></select></label>
-            {method === "smooth" && <label className="suite-field">Scale <select className="tool-input" value={scale} onChange={(event) => setScale(Number(event.target.value))}><option value={2}>2×</option><option value={3}>3×</option><option value={4}>4×</option></select></label>}
+            <label className="suite-field">Upscaling method<select className="tool-input" value={method} disabled={busy} onChange={(event) => setMethod(event.target.value as Method)}><option value="ai">AI super-resolution · 2×</option><option value="smooth">Smooth browser resize</option></select></label>
+            {method === "smooth" && <label className="suite-field">Scale <select className="tool-input" value={scale} disabled={busy} onChange={(event) => setScale(Number(event.target.value))}><option value={2}>2×</option><option value={3}>3×</option><option value={4}>4×</option></select></label>}
+            <label className="suite-field">Export format<select className="tool-input" value={format} disabled={busy} onChange={(event) => setFormat(event.target.value as ExportFormat)}><option value="png">PNG · lossless</option><option value="jpeg">JPEG · smaller, white background</option><option value="webp">WebP · compact</option></select></label>
+            {format !== "png" && <label className="suite-field">Export quality · {quality}%<input type="range" min="60" max="100" step="1" value={quality} disabled={busy} onChange={(event) => setQuality(Number(event.target.value))} /></label>}
             {previewUrl && <div className="image-preview"><img src={previewUrl} alt={`Original image ${file?.name ?? ""}`} /></div>}
             <button type="button" className="btn" disabled={!file || busy} onClick={() => void process()}>{busy ? "Upscaling…" : "Upscale image"}</button>
             {progress && <p className="suite-message" role="status">{progress}</p>}
@@ -254,7 +274,7 @@ export default function ImageUpscaler() {
           <section className="suite-card">
             <h3>Upscaled image</h3>
             {resultUrl ? <div className="image-preview"><img src={resultUrl} alt="Upscaled image result" /></div> : <p className="suite-muted">The result will appear here. Smooth resizing enlarges pixels but cannot recover missing details.</p>}
-            {resultUrl && <a className="btn" href={resultUrl} download="upscaled-image.png">Download PNG</a>}
+            {resultUrl && <a className="btn" href={resultUrl} download={`upscaled-image.${resultFormat}`}>Download {resultFormat.toUpperCase()}</a>}
             {(error || status) && <p className={`suite-message${error ? " is-error" : ""}`} role={error ? "alert" : "status"}>{error || status}</p>}
           </section>
         </div>

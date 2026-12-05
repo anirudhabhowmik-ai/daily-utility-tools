@@ -14,16 +14,16 @@ export default function Page() {
     title="Image to Text OCR"
     summary="Recognize a short printed line from a locally selected image. A Transformers.js OCR model runs in a browser worker after its library and model files have been downloaded."
     highlights={[
-      "Use a vertical crop control to focus OCR on one text line.",
-      "Edit, copy and review the recognition result.",
+      "Adjust the vertical crop and contrast to focus OCR on a printed text line.",
+      "Edit, copy or download the recognized text.",
       "Run OCR on your device instead of uploading the photo to a processing server.",
       "Download the model from CDN/model hosting on first use; network access is required.",
     ]}
     steps={[
       "Choose a clear image up to 12 MB with a short, printed text line.",
-      "Adjust the crop top and crop height to focus on the text.",
+      "Adjust the crop top, crop height and contrast to focus on the text.",
       "Select Recognize printed text and allow the model to load on first use.",
-      "Review the editable result, correct recognition mistakes and copy it.",
+      "Review the editable result, correct recognition mistakes, then copy or download it.",
     ]}
     faqs={[
       { question: "Can this OCR tool read a full scanned page?", answer: "This version uses a printed-text line model and is intended for short text in a crop. It is not a full-page document layout or multi-column OCR engine." },

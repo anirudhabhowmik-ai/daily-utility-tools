@@ -57,6 +57,7 @@ export default function UnitConverter() {
         {error && <p className="suite-message is-error" role="alert">{error}</p>}
       </section>
       <section className="suite-card" aria-live="polite"><h3>Converted value</h3>{converted === null ? <p className="suite-muted">Enter a value to see its conversion.</p> : <><div className="suite-age-hero"><strong>{new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(converted)}</strong><span>{to.symbol}</span></div><p>{amount} {from.symbol} = {new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(converted)} {to.symbol}</p><button className="tool-secondary-button" type="button" onClick={() => void copy()}>Copy result</button>{copied && <p className="suite-message" role="status">{copied}</p>}</>}
+        {converted !== null && <div className="suite-unit-comparison"><h4>Compare all {category.toLowerCase()} units</h4><div className="suite-data-table-wrap"><table className="suite-data-table"><thead><tr><th>Unit</th><th>Converted value</th></tr></thead><tbody>{choices.map((unit) => <tr key={unit.symbol}><td>{unit.name} ({unit.symbol})</td><td>{new Intl.NumberFormat(undefined, { maximumSignificantDigits: 12 }).format(convertValue(value, from, unit, category))}</td></tr>)}</tbody></table></div></div>}
         <p className="suite-muted">US customary volume units are used. Data conversions distinguish decimal (1000-based) from binary (1024-based) units.</p></section>
     </div>
   </div></ToolShell>;

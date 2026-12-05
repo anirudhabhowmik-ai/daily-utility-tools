@@ -21,6 +21,7 @@ export default function CurrencyConverter() {
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
   const [currencyNotice, setCurrencyNotice] = useState("");
+  const [history, setHistory] = useState<CurrencyResult[]>([]);
   const conversionRequest = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -47,6 +48,11 @@ export default function CurrencyConverter() {
     : "";
   const sortedCurrencies = useMemo(() => Object.entries(currencies).sort(([a], [b]) => a.localeCompare(b)), [currencies]);
 
+  const saveResult = (next: CurrencyResult) => {
+    setResult(next);
+    setHistory((previous) => [next, ...previous.filter((item) => item.from !== next.from || item.to !== next.to)].slice(0, 5));
+  };
+
   const convert = async () => {
     setError("");
     setStatus("");
@@ -57,7 +63,7 @@ export default function CurrencyConverter() {
     }
     if (from === to) {
       conversionRequest.current?.abort();
-      setResult({ amount: numericAmount, from, to, rate: 1, date: new Date().toISOString().slice(0, 10), source: "Local 1:1 conversion" });
+      saveResult({ amount: numericAmount, from, to, rate: 1, date: new Date().toISOString().slice(0, 10), source: "Local 1:1 conversion" });
       setStatus("Same-currency conversion uses a 1:1 rate.");
       return;
     }
@@ -73,7 +79,7 @@ export default function CurrencyConverter() {
       if (!Number.isFinite(rate) || !data.date) throw new Error("The exchange-rate service returned an incomplete result.");
       const convertedAmount = numericAmount * rate;
       if (!Number.isFinite(convertedAmount)) throw new Error("The converted amount is too large to represent.");
-      setResult({ amount: numericAmount, from, to, rate, date: data.date, source: "Frankfurter" });
+      saveResult({ amount: numericAmount, from, to, rate, date: data.date, source: "Frankfurter" });
     } catch (reason) {
       if (!controller.signal.aborted) {
         setError(reason instanceof Error ? reason.message : "Unable to retrieve an exchange rate. Check your connection and try again.");
@@ -90,7 +96,7 @@ export default function CurrencyConverter() {
     conversionRequest.current?.abort();
     conversionRequest.current = null;
     setAmount("1"); setFrom("USD"); setTo("EUR"); setResult(null); setLoading(false);
-    setError(""); setStatus(""); setCurrencyNotice("");
+    setError(""); setStatus(""); setCurrencyNotice(""); setHistory([]);
   };
   const swap = () => { setFrom(to); setTo(from); setResult(null); setError(""); setStatus(""); };
   const copy = async () => {
@@ -123,6 +129,7 @@ export default function CurrencyConverter() {
             <h3>Converted amount</h3>
             {result ? <><div className="suite-age-hero"><strong>{new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(result.amount * result.rate)}</strong><span>{result.to}</span></div><p>{new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(result.amount)} {result.from} = {new Intl.NumberFormat(undefined, { maximumFractionDigits: 6 }).format(result.amount * result.rate)} {result.to}</p><p className="suite-muted">Rate: 1 {result.from} = {result.rate.toPrecision(7)} {result.to}<br />Rate date: {result.date} · Source: {result.source}</p><button className="tool-secondary-button" type="button" onClick={() => void copy()}>Copy converted amount</button></> : <p className="suite-muted">{loading ? "Retrieving the latest available reference rate…" : "Your converted amount and rate date will appear here."}</p>}
             <p className="suite-muted">Reference rates are not guaranteed transaction, card, or cash-exchange rates. Rates may be delayed or unavailable for some currencies.</p>
+            {history.length > 0 && <div className="suite-history"><h4>Recent pairs</h4>{history.map((item) => <button key={`${item.from}-${item.to}`} type="button" className="tool-secondary-button" onClick={() => { setAmount(String(item.amount)); setFrom(item.from); setTo(item.to); setResult(null); setStatus("Pair restored. Convert again to fetch a fresh rate."); }}>{item.from} → {item.to} · {item.amount}</button>)}</div>}
           </section>
         </div>
       </div>

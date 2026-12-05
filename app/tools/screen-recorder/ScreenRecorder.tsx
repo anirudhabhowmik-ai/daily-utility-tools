@@ -14,6 +14,9 @@ function chooseRecordingType(includeAudio: boolean) {
 export default function ScreenRecorder() {
   const [includeAudio, setIncludeAudio] = useState(true);
   const [recording, setRecording] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [requesting, setRequesting] = useState(false);
+  const [quality, setQuality] = useState<"standard" | "high">("high");
   const [seconds, setSeconds] = useState(0);
   const [resultUrl, setResultUrl] = useState("");
   const [resultType, setResultType] = useState("");
@@ -50,6 +53,9 @@ export default function ScreenRecorder() {
     timerRef.current = null;
     chunksRef.current = [];
     setRecording(false);
+    setPaused(false);
+    setRequesting(false);
+    setQuality("high");
     setSeconds(0);
     setResultUrl("");
     setResultType("");
@@ -77,16 +83,19 @@ export default function ScreenRecorder() {
       setError("This browser does not report a supported WebM recording format. No recording was started.");
       return;
     }
+    setRequesting(true);
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: includeAudio });
     } catch (caught) {
       const name = caught instanceof DOMException ? caught.name : "";
       if (requestId === requestIdRef.current) {
+        setRequesting(false);
         setError(name === "NotAllowedError" ? "Screen sharing was canceled or permission was denied." : "The browser could not start screen capture. Check screen-sharing permissions.");
       }
       return;
     }
+    if (requestId === requestIdRef.current) setRequesting(false);
     if (requestId !== requestIdRef.current) {
       stream.getTracks().forEach((track) => track.stop());
       return;
@@ -101,13 +110,18 @@ export default function ScreenRecorder() {
     streamRef.current = stream;
     chunksRef.current = [];
     try {
-      const recorder = new MediaRecorder(stream, { mimeType });
+      const recorder = new MediaRecorder(stream, {
+        mimeType,
+        videoBitsPerSecond: quality === "high" ? 5_000_000 : 2_500_000,
+        audioBitsPerSecond: 128_000,
+      });
       recorderRef.current = recorder;
       recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
       recorder.onerror = () => {
         discardRef.current = true;
         setError("The browser reported a recording error. Try a shorter capture or a different browser.");
         setRecording(false);
+        setPaused(false);
         stream.getTracks().forEach((track) => track.stop());
         if (timerRef.current !== null) window.clearInterval(timerRef.current);
         timerRef.current = null;
@@ -125,6 +139,7 @@ export default function ScreenRecorder() {
         stream.getTracks().forEach((track) => track.stop());
         if (streamRef.current === stream) streamRef.current = null;
         setRecording(false);
+        setPaused(false);
         if (timerRef.current !== null) window.clearInterval(timerRef.current);
         timerRef.current = null;
       };
@@ -133,6 +148,7 @@ export default function ScreenRecorder() {
       }, { once: true });
       recorder.start(1000);
       setRecording(true);
+      setPaused(false);
       timerRef.current = window.setInterval(() => setSeconds((value) => value + 1), 1000);
     } catch {
       stream.getTracks().forEach((track) => track.stop());
@@ -145,6 +161,27 @@ export default function ScreenRecorder() {
     if (recorderRef.current && recorderRef.current.state !== "inactive") recorderRef.current.stop();
   }
 
+  function togglePause() {
+    const recorder = recorderRef.current;
+    if (!recorder) return;
+    try {
+      if (recorder.state === "recording") {
+        recorder.pause();
+        setPaused(true);
+        if (timerRef.current !== null) window.clearInterval(timerRef.current);
+        timerRef.current = null;
+        setStatus("Recording paused.");
+      } else if (recorder.state === "paused") {
+        recorder.resume();
+        setPaused(false);
+        timerRef.current = window.setInterval(() => setSeconds((value) => value + 1), 1000);
+        setStatus("Recording resumed.");
+      }
+    } catch {
+      setError("This browser could not pause or resume the recording.");
+    }
+  }
+
   return (
     <ToolShell title="Screen Recorder" wide onReset={reset}>
       <div className="suite-workspace">
@@ -152,10 +189,11 @@ export default function ScreenRecorder() {
         <div className="suite-grid">
           <section className="suite-card">
             <h3>Recording options</h3>
-            <label className="suite-check"><input type="checkbox" checked={includeAudio} onChange={(event) => setIncludeAudio(event.target.checked)} disabled={recording} /> Request system audio when available</label>
+            <label className="suite-field"><span>Recording quality</span><select className="tool-input" value={quality} onChange={(event) => setQuality(event.target.value as "standard" | "high")} disabled={recording || requesting}><option value="standard">Standard · 2.5 Mbps</option><option value="high">High · 5 Mbps</option></select></label>
+            <label className="suite-check"><input type="checkbox" checked={includeAudio} onChange={(event) => setIncludeAudio(event.target.checked)} disabled={recording || requesting} /> Request system audio when available</label>
             <p className="suite-muted">Your browser will ask you to choose which screen, window or tab to share. Audio availability depends on the source and browser.</p>
-            {!recording ? <button className="btn" type="button" onClick={() => void start()}>Choose screen and record</button> : <button className="btn" type="button" onClick={stop}>Stop recording · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</button>}
-            <p className="suite-muted" role="status">{recording ? `Recording ${seconds} seconds…` : "Capture is only active after you grant permission."}</p>
+            {!recording ? <button className="btn" type="button" disabled={requesting} onClick={() => void start()}>{requesting ? "Waiting for screen permission…" : "Choose screen and record"}</button> : <div className="suite-actions"><button className="tool-secondary-button" type="button" onClick={togglePause}>{paused ? "Resume recording" : "Pause recording"}</button><button className="btn" type="button" onClick={stop}>Stop · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</button></div>}
+            <p className="suite-muted" role="status">{recording ? `${paused ? "Paused" : "Recording"} · ${seconds} seconds · ${quality} quality` : "Capture is only active after you grant permission."}</p>
           </section>
           <section className="suite-card">
             <h3>Recording file</h3>

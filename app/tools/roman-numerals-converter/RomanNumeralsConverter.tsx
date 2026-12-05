@@ -19,6 +19,17 @@ const fromRoman = (input: string) => {
   }
   return total;
 };
+const breakdown = (number: number) => {
+  let remainder = number;
+  const parts: string[] = [];
+  for (const [symbol, value] of romanValues) {
+    while (remainder >= value) {
+      parts.push(symbol);
+      remainder -= value;
+    }
+  }
+  return parts.join(" + ");
+};
 
 export default function RomanNumeralsConverter() {
   const [mode, setMode] = useState<"number" | "roman">("number");
@@ -59,7 +70,7 @@ export default function RomanNumeralsConverter() {
         <label className="suite-field"><span>{mode === "number" ? "Whole number (1–3,999)" : "Roman numeral"}</span><input className="tool-input" value={input} onChange={(e) => { setInput(e.target.value); setCopied(""); }} placeholder={mode === "number" ? "e.g. 2026" : "e.g. MMXXVI"} autoComplete="off" /></label>
         {error && <p className="suite-message is-error" role="alert">{error}</p>}
       </section>
-      <section className="suite-card" aria-live="polite"><h3>Converted result</h3>{output ? <><div className="suite-age-hero"><strong>{output}</strong></div><button className="tool-secondary-button" type="button" onClick={() => void copy()}>Copy result</button>{copied && <p className="suite-message" role="status">{copied}</p>}</> : <p className="suite-muted">A valid conversion appears here. Supported range: 1 to 3,999.</p>}<p className="suite-muted">This uses the standard subtractive notation (for example, IV = 4 and CM = 900); extended numerals are not supported.</p></section>
+      <section className="suite-card" aria-live="polite"><h3>Converted result</h3>{output ? <><div className="suite-age-hero"><strong>{output}</strong></div><p className="suite-muted">Breakdown: {breakdown(mode === "number" ? Number(trimmed) : Number(output))}</p><button className="tool-secondary-button" type="button" onClick={() => void copy()}>Copy result</button>{copied && <p className="suite-message" role="status">{copied}</p>}</> : <p className="suite-muted">A valid conversion appears here. Supported range: 1 to 3,999.</p>}<p className="suite-muted">This uses the standard subtractive notation (for example, IV = 4 and CM = 900); extended numerals are not supported.</p></section>
     </div>
   </div></ToolShell>;
 }
