@@ -9,6 +9,7 @@ const mainPages = ["/", "/about", "/contact", "/privacy-policy"];
 const standaloneTools = [
   // Astronomy & Night Sky
   "/tools/star-counter",
+  "/tools/country-time-finder",
 
   // AI & Image Tools
   "/tools/ai-old-photo-restorer",

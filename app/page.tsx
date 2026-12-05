@@ -21,6 +21,11 @@ const allTools: Tool[] = [
     category: "Astronomy & Night Sky",
     href: "/tools/star-counter",
   },
+  {
+    title: "Country Time Finder",
+    category: "Astronomy & Night Sky",
+    href: "/tools/country-time-finder",
+  },
 
   // AI & Image Tools
   {
