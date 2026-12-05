@@ -74,10 +74,10 @@ function decodeBase64(value: string, urlSafe: boolean): string {
 function createUuid(version: "v4" | "v7"): string {
   const bytes = randomBytes(16);
   if (version === "v7") {
-    let timestamp = BigInt(Date.now());
+    let timestamp = Date.now();
     for (let index = 5; index >= 0; index--) {
-      bytes[index] = Number(timestamp & 0xffn);
-      timestamp >>= 8n;
+      bytes[index] = timestamp % 256;
+      timestamp = Math.floor(timestamp / 256);
     }
     bytes[6] = (bytes[6] & 0x0f) | 0x70;
   } else {

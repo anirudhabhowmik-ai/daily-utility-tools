@@ -429,7 +429,7 @@ export default function ImageTools({ toolName }: { toolName: ImageToolName }) {
             resultWidth = Math.round(requestedWidth);
             resultHeight = Math.round(requestedHeight);
           } else {
-            const scalingTool = toolName === "Image Compressor" || toolName === "GIF Compressor" || toolName === "Image Converter";
+            const scalingTool = toolName === "Image Compressor" || toolName === "Image Converter";
             if (scalingTool) {
               const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
               resultWidth = Math.max(1, Math.round(bitmap.width * scale));
