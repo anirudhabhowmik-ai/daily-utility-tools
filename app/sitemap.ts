@@ -73,6 +73,7 @@ const standaloneTools = [
   // Privacy Tools
   "/tools/offline-image-redactor",
   "/tools/local-only-password-generator",
+  "/tools/username-generator",
 
   // Developer Tools
   "/tools/jwt-decoder",

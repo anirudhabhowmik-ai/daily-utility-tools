@@ -276,6 +276,11 @@ const allTools: Tool[] = [
     category: "Privacy Tools",
     href: "/tools/local-only-password-generator",
   },
+  {
+    title: "Username Generator",
+    category: "Privacy Tools",
+    href: "/tools/username-generator",
+  },
 
   // Developer Tools
   {
