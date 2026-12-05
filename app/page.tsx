@@ -26,6 +26,11 @@ const allTools: Tool[] = [
     category: "Astronomy & Night Sky",
     href: "/tools/country-time-finder",
   },
+  {
+    title: "Date & Time Converter",
+    category: "Astronomy & Night Sky",
+    href: "/tools/date-time-converter",
+  },
 
   // AI & Image Tools
   {

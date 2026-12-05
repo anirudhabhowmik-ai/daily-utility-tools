@@ -10,6 +10,7 @@ const standaloneTools = [
   // Astronomy & Night Sky
   "/tools/star-counter",
   "/tools/country-time-finder",
+  "/tools/date-time-converter",
 
   // AI & Image Tools
   "/tools/ai-old-photo-restorer",
