@@ -94,7 +94,7 @@ const standaloneTools = [
   "/tools/bulk-qr-code-generator",
   "/tools/bulk-barcode-generator",
   "/tools/qr-code-scanner",
-  // "/tools/barcode-scanner",
+  "/tools/barcode-scanner",
 
   // Woodworking
   "/tools/board-feet-calculator",

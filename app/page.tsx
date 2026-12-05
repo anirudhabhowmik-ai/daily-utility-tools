@@ -357,11 +357,11 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/qr-code-scanner",
   },
-  // {
-  //   title: "Barcode Scanner",
-  //   category: "Business",
-  //   href: "/tools/barcode-scanner",
-  // },
+  {
+    title: "Barcode Scanner",
+    category: "Business",
+    href: "/tools/barcode-scanner",
+  },
 
   // Woodworking
   {
