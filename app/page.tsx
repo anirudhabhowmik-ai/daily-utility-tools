@@ -53,6 +53,11 @@ const allTools: Tool[] = [
     category: "AI & Image Tools",
     href: "/tools/photo-to-gif",
   },
+  {
+    title: "heic to JPG, PNG & WEBP Converter",
+    category: "AI & Image Tools",
+    href: "/tools/heic-to-jpg-png-webp-converter",
+  },
 
   // Text & Writing
   {
@@ -64,6 +69,11 @@ const allTools: Tool[] = [
     title: "Word & Character Counter",
     category: "Text & Writing",
     href: "/tools/word-character-counter",
+  },
+  {
+    title: "Random Number Generator",
+    category: "Text & Writing",
+    href: "/tools/random-number-generator",
   },
 
   // Brain Games

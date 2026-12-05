@@ -17,10 +17,12 @@ const standaloneTools = [
   "/tools/pencil-sketch",
   "/tools/photo-to-cartoon",
   "/tools/photo-to-gif",
+  "/tools/heic-to-jpg-png-webp-converter",
 
   // Text & Writing
   "/tools/fancy-text-generator",
   "/tools/word-character-counter",
+  "/tools/random-number-generator",
 
   // Brain Games
   "/tools/reaction-speed-test",
