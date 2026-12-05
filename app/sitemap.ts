@@ -19,6 +19,13 @@ const standaloneTools = [
   "/tools/coin-flip",
   "/tools/random-team-generator",
   "/tools/online-alarm-clock",
+  "/tools/new-year-countdown",
+
+  // Converters & Calculators
+  "/tools/currency-converter",
+  "/tools/unit-converter",
+  "/tools/roman-numerals-converter",
+  "/tools/number-to-words-converter",
 
   // AI & Image Tools
   "/tools/ai-old-photo-restorer",
@@ -38,6 +45,15 @@ const standaloneTools = [
   "/tools/watermark-image",
   "/tools/gif-compressor",
   "/tools/photo-collage-maker",
+  "/tools/background-remover",
+  "/tools/image-to-text-ocr",
+  "/tools/image-upscaler",
+
+  // Media Tools
+  "/tools/screen-recorder",
+  "/tools/mp4-to-mp3-converter",
+  "/tools/video-compressor",
+  "/tools/mp3-cutter",
 
   // Text & Writing
   "/tools/fancy-text-generator",
@@ -50,6 +66,9 @@ const standaloneTools = [
   "/tools/random-quote-generator",
   "/tools/case-converter",
   "/tools/morse-code-translator",
+  "/tools/text-to-speech",
+  "/tools/online-notepad",
+  "/tools/youtube-tags-generator",
 
   // Brain Games
   "/tools/reaction-speed-test",
@@ -125,10 +144,15 @@ const standaloneTools = [
   "/tools/css-minifier",
   "/tools/html-formatter",
   "/tools/json-to-csv",
+  "/tools/text-to-binary-converter",
+  "/tools/xml-to-json-converter",
+  "/tools/csv-to-json-converter",
+  "/tools/html-entity-decoder",
 
   // Creators
   "/tools/photo-to-coloring-page-converter",
   "/tools/photo-to-pixel-art-converter",
+  "/tools/ascii-art-generator",
   "/tools/fake-chat-generator",
 
   // Business

@@ -70,6 +70,38 @@ const allTools: Tool[] = [
     href: "/tools/online-alarm-clock",
     newlyAdded: true,
   },
+  {
+    title: "New Year Countdown",
+    category: "Everyday Tools",
+    href: "/tools/new-year-countdown",
+    newlyAdded: true,
+  },
+
+  // Converters & Calculators
+  {
+    title: "Currency Converter",
+    category: "Converters & Calculators",
+    href: "/tools/currency-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Unit Converter",
+    category: "Converters & Calculators",
+    href: "/tools/unit-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Roman Numerals Converter",
+    category: "Converters & Calculators",
+    href: "/tools/roman-numerals-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Number to Words Converter",
+    category: "Converters & Calculators",
+    href: "/tools/number-to-words-converter",
+    newlyAdded: true,
+  },
 
   // AI & Image Tools
   {
@@ -169,6 +201,50 @@ const allTools: Tool[] = [
     href: "/tools/photo-collage-maker",
     newlyAdded: true,
   },
+  {
+    title: "Background Remover",
+    category: "AI & Image Tools",
+    href: "/tools/background-remover",
+    newlyAdded: true,
+  },
+  {
+    title: "Image to Text OCR",
+    category: "AI & Image Tools",
+    href: "/tools/image-to-text-ocr",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Upscaler",
+    category: "AI & Image Tools",
+    href: "/tools/image-upscaler",
+    newlyAdded: true,
+  },
+
+  // Media Tools
+  {
+    title: "Screen Recorder",
+    category: "Media Tools",
+    href: "/tools/screen-recorder",
+    newlyAdded: true,
+  },
+  {
+    title: "MP4 to MP3 Converter",
+    category: "Media Tools",
+    href: "/tools/mp4-to-mp3-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Video Compressor",
+    category: "Media Tools",
+    href: "/tools/video-compressor",
+    newlyAdded: true,
+  },
+  {
+    title: "MP3 Cutter",
+    category: "Media Tools",
+    href: "/tools/mp3-cutter",
+    newlyAdded: true,
+  },
 
   // Text & Writing
   {
@@ -226,6 +302,24 @@ const allTools: Tool[] = [
     title: "Morse Code Translator",
     category: "Text & Writing",
     href: "/tools/morse-code-translator",
+    newlyAdded: true,
+  },
+  {
+    title: "Text to Speech",
+    category: "Text & Writing",
+    href: "/tools/text-to-speech",
+    newlyAdded: true,
+  },
+  {
+    title: "Online Notepad",
+    category: "Text & Writing",
+    href: "/tools/online-notepad",
+    newlyAdded: true,
+  },
+  {
+    title: "YouTube Tags Generator",
+    category: "Text & Writing",
+    href: "/tools/youtube-tags-generator",
     newlyAdded: true,
   },
 
@@ -560,6 +654,30 @@ const allTools: Tool[] = [
     href: "/tools/json-to-csv",
     newlyAdded: true,
   },
+  {
+    title: "Text to Binary Converter",
+    category: "Developer Tools",
+    href: "/tools/text-to-binary-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "XML to JSON Converter",
+    category: "Developer Tools",
+    href: "/tools/xml-to-json-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "CSV to JSON Converter",
+    category: "Developer Tools",
+    href: "/tools/csv-to-json-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "HTML Entity Decoder",
+    category: "Developer Tools",
+    href: "/tools/html-entity-decoder",
+    newlyAdded: true,
+  },
 
   // Creators
   {
@@ -571,6 +689,12 @@ const allTools: Tool[] = [
     title: "Photo to Pixel Art Converter",
     category: "Creators",
     href: "/tools/photo-to-pixel-art-converter",
+  },
+  {
+    title: "ASCII Art Generator",
+    category: "Creators",
+    href: "/tools/ascii-art-generator",
+    newlyAdded: true,
   },
   {
     title: "Fake Chat Generator",
