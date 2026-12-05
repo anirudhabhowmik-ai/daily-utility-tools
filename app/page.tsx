@@ -238,6 +238,17 @@ const allTools: Tool[] = [
     category: "Digital Planning",
     href: "/tools/calligraphy-practice-sheet-generator",
   },
+  {
+    title: "Custom Lottery Builder",
+    category: "Digital Planning",
+    href: "/tools/custom-lottery-builder",
+  },
+  {
+    title: "Greeting Card Generator",
+    category: "Digital Planning",
+    href: "/tools/greeting-card-generator",
+  },
+
   // Home Improvement
   {
     title: "Board & Batten Calculator",
@@ -321,13 +332,8 @@ const allTools: Tool[] = [
     href: "/tools/photo-to-pixel-art-converter",
   },
   {
-    title: "Custom Lottery Builder",
-    category: "Digital Planning",
-    href: "/tools/custom-lottery-builder",
-  },
-  {
     title: "Fake Chat Generator",
-    category: "Digital Planning",
+    category: "Creators",
     href: "/tools/fake-chat-generator",
   },
 

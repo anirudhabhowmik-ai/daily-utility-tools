@@ -62,6 +62,8 @@ const standaloneTools = [
   // Digital Planning
   "/tools/stamp-generator",
   "/tools/calligraphy-practice-sheet-generator",
+  "/tools/custom-lottery-builder",
+  "/tools/greeting-card-generator",
 
   // Home Improvement
   "/tools/board-and-batten",
@@ -85,7 +87,6 @@ const standaloneTools = [
   // Creators
   "/tools/photo-to-coloring-page-converter",
   "/tools/photo-to-pixel-art-converter",
-  "/tools/custom-lottery-builder",
   "/tools/fake-chat-generator",
 
   // Business
