@@ -352,11 +352,11 @@ const allTools: Tool[] = [
     category: "Business",
     href: "/tools/bulk-barcode-generator",
   },
-  // {
-  //   title: "QR Code Scanner",
-  //   category: "Business",
-  //   href: "/tools/qr-code-scanner",
-  // },
+  {
+    title: "QR Code Scanner",
+    category: "Business",
+    href: "/tools/qr-code-scanner",
+  },
   // {
   //   title: "Barcode Scanner",
   //   category: "Business",

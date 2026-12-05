@@ -93,7 +93,7 @@ const standaloneTools = [
   "/tools/vcard-qr-generator",
   "/tools/bulk-qr-code-generator",
   "/tools/bulk-barcode-generator",
-  // "/tools/qr-code-scanner",
+  "/tools/qr-code-scanner",
   // "/tools/barcode-scanner",
 
   // Woodworking
