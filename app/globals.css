@@ -689,7 +689,24 @@ textarea:focus-visible {
   letter-spacing: 0.08em;
 }
 
+.tool-card-top {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.tool-new {
+  display: inline-block;
+  padding: 0.3rem 0.55rem;
+  border-radius: 999px;
+  color: #9a3412;
+  background: #fff1e8;
+  font-size: 0.64rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .tool-arrow {
+  margin-left: auto;
   opacity: 1;
   transform: none;
 }
@@ -3291,6 +3308,859 @@ main.container {
     ),
     #ffffff;
   box-shadow: 0 22px 55px rgba(23, 32, 51, 0.08);
+}
+
+.suite-workspace {
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.suite-workspace-intro,
+.suite-output-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.suite-eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+.suite-workspace-intro p {
+  max-width: 760px;
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.suite-local-badge {
+  padding: 7px 10px;
+  border: 1px solid rgba(255, 90, 31, 0.2);
+  border-radius: 999px;
+  color: #a84424;
+  background: #fff6f1;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.suite-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.suite-card,
+.suite-output {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e6eaf0;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffffff, #fbfcfe);
+  box-shadow: 0 6px 18px rgba(23, 32, 51, 0.035);
+}
+
+.suite-card h3,
+.suite-output h3 {
+  margin: 0 0 14px;
+  color: #172033;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.suite-field {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: #303b50;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.suite-field b {
+  float: right;
+  color: var(--accent);
+}
+
+.suite-field .tool-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.suite-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.suite-two-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 12px;
+}
+
+.suite-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  color: #39465c;
+  font-size: 12px;
+}
+
+.suite-check input,
+.suite-inline-flags input,
+.suite-weekday-options input {
+  accent-color: var(--accent);
+}
+
+.suite-segment {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 14px;
+  flex-wrap: wrap;
+}
+
+.suite-segment button {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid #e1e6ed;
+  border-radius: 9px;
+  color: #39465c;
+  background: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.suite-segment button.is-active {
+  border-color: var(--accent);
+  color: #a84424;
+  background: #fff4ee;
+  font-weight: 700;
+}
+
+.suite-code-input {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace !important;
+  font-size: 11px !important;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+.suite-muted {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.suite-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.suite-message {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(255, 90, 31, 0.2);
+  border-radius: 11px;
+  color: #8f3a18;
+  background: #fff7f2;
+  font-size: 12px;
+}
+
+.suite-message.is-error {
+  border-color: #f0c4c0;
+  color: #a3261c;
+  background: #fff5f4;
+}
+
+.suite-output-heading {
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.suite-output-heading h3 {
+  margin-bottom: 3px;
+}
+
+.suite-inline-flags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+
+.suite-inline-flags label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border: 1px solid #e5e9f0;
+  border-radius: 8px;
+  font: 11px ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.suite-match-summary ul {
+  display: grid;
+  max-height: 260px;
+  gap: 6px;
+  overflow: auto;
+  padding-left: 20px;
+  font-size: 11px;
+}
+
+.suite-match-summary code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  .suite-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .suite-card,
+  .suite-output {
+    padding: 14px;
+  }
+}
+
+.age-calculator-grid {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+  gap: 18px;
+}
+
+.age-panel {
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid #e6eaf0;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(23, 32, 51, 0.055);
+}
+
+.age-input-panel {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 90, 31, 0.08), transparent 44%),
+    #ffffff;
+}
+
+.age-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.age-panel-icon,
+.age-date-icon,
+.age-empty-icon,
+.age-birthday-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  color: #e94e1c;
+  background: #fff1e9;
+}
+
+.age-panel-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+}
+
+.age-eyebrow {
+  display: block;
+  color: #c34a24;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+
+.age-panel-heading h3,
+.age-result-panel h3 {
+  margin: 3px 0 0;
+  color: #172033;
+  font-size: clamp(18px, 2vw, 22px);
+  letter-spacing: -0.035em;
+}
+
+.age-panel-description {
+  margin: 0 0 24px;
+  color: #687386;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.age-date-picker {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 17px;
+}
+
+.age-date-picker:has(.age-calendar-popover) {
+  z-index: 20;
+}
+
+.age-field-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #303b50;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.age-date-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 62px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 13px;
+  border: 1px solid #dfe4eb;
+  border-radius: 13px;
+  color: #263248;
+  background: rgba(255, 255, 255, 0.92);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.age-date-trigger:hover,
+.age-date-trigger.is-open {
+  border-color: #f0a184;
+  box-shadow: 0 5px 16px rgba(232, 75, 24, 0.08);
+}
+
+.age-date-trigger:focus-visible,
+.age-calendar-nav:focus-visible,
+.age-calendar-day:focus-visible,
+.age-calendar-footer button:focus-visible,
+.age-copy-button:focus-visible {
+  outline: 3px solid rgba(255, 90, 31, 0.28);
+  outline-offset: 2px;
+}
+
+.age-date-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+
+.age-date-value {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.age-date-value strong {
+  overflow: hidden;
+  color: #1d293b;
+  font-size: 13px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.age-date-value small {
+  color: #8490a2;
+  font-size: 10px;
+}
+
+.age-date-chevron {
+  color: #8792a2;
+  transition: transform 0.18s ease;
+}
+
+.age-date-trigger.is-open .age-date-chevron {
+  transform: rotate(180deg);
+}
+
+.age-calendar-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: min(320px, calc(100vw - 56px));
+  padding: 15px;
+  border: 1px solid #e6eaf0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 20px 55px rgba(23, 32, 51, 0.18);
+  animation: age-calendar-enter 0.16s ease-out;
+}
+
+.age-calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.age-calendar-selects {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+
+.age-calendar-selects select {
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid #edf0f4;
+  border-radius: 9px;
+  color: #263248;
+  background: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.age-calendar-selects select:first-child {
+  width: 110px;
+}
+
+.age-calendar-selects select:last-child {
+  width: 76px;
+}
+
+.age-calendar-nav {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  color: #536074;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.age-calendar-nav:hover:not(:disabled) {
+  border-color: #ffd1c0;
+  color: #c34a24;
+  background: #fff6f1;
+}
+
+.age-calendar-nav:disabled {
+  color: #c9ced7;
+  background: #f8f9fb;
+  cursor: not-allowed;
+}
+
+.age-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.age-calendar-weekday {
+  display: grid;
+  height: 28px;
+  place-items: center;
+  color: #8a94a4;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.age-calendar-empty,
+.age-calendar-day {
+  display: grid;
+  min-width: 0;
+  height: 36px;
+  place-items: center;
+}
+
+.age-calendar-day {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #354156;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.age-calendar-day:hover:not(:disabled) {
+  border-color: #ffddcf;
+  color: #b83e19;
+  background: #fff5f0;
+}
+
+.age-calendar-day.is-today {
+  border-color: #f3a185;
+  color: #bf451f;
+}
+
+.age-calendar-day.is-selected {
+  border-color: #e84b18;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff682f, #e94b18);
+  box-shadow: 0 4px 10px rgba(232, 75, 24, 0.22);
+}
+
+.age-calendar-day:disabled {
+  color: #c7cdd6;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.age-calendar-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px solid #edf0f4;
+}
+
+.age-calendar-footer span {
+  overflow: hidden;
+  color: #778295;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.age-calendar-footer button {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  color: #b64420;
+  background: #fff3ed;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.age-calendar-footer button:disabled {
+  color: #aeb5bf;
+  background: #f5f6f8;
+  cursor: not-allowed;
+}
+
+.age-input-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 3px 0 17px;
+  color: #788396;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.age-input-note svg {
+  flex: 0 0 auto;
+  color: #e45a2b;
+}
+
+.age-calculate-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.age-error {
+  margin: 13px 0 0;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.age-result-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 430px;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgba(255, 90, 31, 0.08), transparent 38%),
+    linear-gradient(145deg, #ffffff, #fbfcfe);
+}
+
+.age-result-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.age-copy-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #e3e7ed;
+  border-radius: 9px;
+  color: #596579;
+  background: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.age-copy-button:hover {
+  border-color: #f2b69d;
+  color: #a84424;
+  background: #fff7f3;
+}
+
+.age-result-panel h3 {
+  margin: 11px 0 18px;
+}
+
+.age-empty-state {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.age-empty-icon {
+  width: 58px;
+  height: 58px;
+  margin-bottom: 13px;
+  border-radius: 18px;
+}
+
+.age-empty-state > strong {
+  color: #263248;
+  font-size: 14px;
+}
+
+.age-empty-state p {
+  max-width: 300px;
+  margin: 7px 0 0;
+  color: #7a8596;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.age-primary-result {
+  padding: 15px 17px 17px;
+  border: 1px solid #ffe2d6;
+  border-radius: 15px;
+  background: linear-gradient(120deg, #fff4ee, #ffffff 78%);
+}
+
+.age-primary-result > span {
+  color: #707b8e;
+  font-size: 11px;
+}
+
+.age-primary-result > strong {
+  display: block;
+  margin-top: 3px;
+  color: #df4d1b;
+  font-size: clamp(42px, 6vw, 62px);
+  font-weight: 850;
+  letter-spacing: -0.075em;
+  line-height: 1.05;
+}
+
+.age-primary-result > strong small {
+  color: #253147;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.age-secondary-age {
+  display: flex;
+  gap: 7px;
+  margin-top: 9px;
+}
+
+.age-secondary-age span {
+  padding: 5px 9px;
+  border: 1px solid #f5dfd5;
+  border-radius: 999px;
+  color: #a34422;
+  background: #ffffff;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.age-category-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 11px;
+}
+
+.age-category-card {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 11px 12px;
+  border: 1px solid #e9edf2;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.88);
+}
+
+.age-category-card > span {
+  color: #8b95a5;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.age-category-card strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+  color: #2a364b;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.age-category-card strong svg {
+  flex: 0 0 auto;
+  color: #e45a2b;
+}
+
+.age-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 11px;
+}
+
+.age-stat-grid > div {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  padding: 10px 9px;
+  border: 1px solid #e9edf2;
+  border-radius: 11px;
+  background: #ffffff;
+}
+
+.age-stat-grid strong {
+  overflow: hidden;
+  color: #1e2b40;
+  font-size: clamp(10px, 1.5vw, 18px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  text-overflow: ellipsis;
+}
+
+.age-stat-grid span {
+  color: #858fa0;
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.age-birthday-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 11px;
+  padding: 11px 12px;
+  border: 1px solid #e9edf2;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.age-birthday-icon {
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+}
+
+.age-birthday-card > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.age-birthday-card > div strong {
+  overflow: hidden;
+  color: #27344a;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.age-countdown {
+  color: #e34f1d;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+
+.age-countdown small {
+  color: #687386;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.age-generation-note {
+  margin: auto 0 0;
+  padding-top: 14px;
+  color: #929bab;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+@keyframes age-calendar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .age-calculator-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .age-result-panel {
+    min-height: 380px;
+  }
+}
+
+@media (max-width: 480px) {
+  .age-panel {
+    padding: 17px;
+    border-radius: 16px;
+  }
+
+  .age-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .age-result-topline {
+    align-items: flex-start;
+  }
+
+  .age-copy-button {
+    font-size: 9px;
+  }
 }
 
 .tool-workspace-header {

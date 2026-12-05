@@ -12,6 +12,7 @@ type Tool = {
   title: string;
   category: string;
   href: string;
+  newlyAdded?: boolean;
 };
 
 const allTools: Tool[] = [
@@ -30,6 +31,44 @@ const allTools: Tool[] = [
     title: "Date & Time Converter",
     category: "Astronomy & Night Sky",
     href: "/tools/date-time-converter",
+  },
+
+  // Everyday Tools
+  {
+    title: "Age Calculator",
+    category: "Everyday Tools",
+    href: "/tools/age-calculator",
+    newlyAdded: true,
+  },
+  {
+    title: "Dice Roller",
+    category: "Everyday Tools",
+    href: "/tools/dice-roller",
+    newlyAdded: true,
+  },
+  {
+    title: "Random Decision Maker",
+    category: "Everyday Tools",
+    href: "/tools/random-decision-maker",
+    newlyAdded: true,
+  },
+  {
+    title: "Coin Flip",
+    category: "Everyday Tools",
+    href: "/tools/coin-flip",
+    newlyAdded: true,
+  },
+  {
+    title: "Random Team Generator",
+    category: "Everyday Tools",
+    href: "/tools/random-team-generator",
+    newlyAdded: true,
+  },
+  {
+    title: "Online Alarm Clock",
+    category: "Everyday Tools",
+    href: "/tools/online-alarm-clock",
+    newlyAdded: true,
   },
 
   // AI & Image Tools
@@ -58,6 +97,78 @@ const allTools: Tool[] = [
     category: "AI & Image Tools",
     href: "/tools/heic-to-jpg-png-webp-converter",
   },
+  {
+    title: "Image Resizer",
+    category: "AI & Image Tools",
+    href: "/tools/image-resizer",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Compressor",
+    category: "AI & Image Tools",
+    href: "/tools/image-compressor",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Cropper",
+    category: "AI & Image Tools",
+    href: "/tools/image-cropper",
+    newlyAdded: true,
+  },
+  {
+    title: "Passport Photo Maker",
+    category: "AI & Image Tools",
+    href: "/tools/passport-photo-maker",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Color Picker",
+    category: "AI & Image Tools",
+    href: "/tools/image-color-picker",
+    newlyAdded: true,
+  },
+  {
+    title: "Image to Base64",
+    category: "AI & Image Tools",
+    href: "/tools/image-to-base64",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Converter",
+    category: "AI & Image Tools",
+    href: "/tools/image-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Photo Editor",
+    category: "AI & Image Tools",
+    href: "/tools/photo-editor",
+    newlyAdded: true,
+  },
+  {
+    title: "Image Rotator",
+    category: "AI & Image Tools",
+    href: "/tools/image-rotator",
+    newlyAdded: true,
+  },
+  {
+    title: "Watermark Image",
+    category: "AI & Image Tools",
+    href: "/tools/watermark-image",
+    newlyAdded: true,
+  },
+  {
+    title: "GIF Compressor",
+    category: "AI & Image Tools",
+    href: "/tools/gif-compressor",
+    newlyAdded: true,
+  },
+  {
+    title: "Photo Collage Maker",
+    category: "AI & Image Tools",
+    href: "/tools/photo-collage-maker",
+    newlyAdded: true,
+  },
 
   // Text & Writing
   {
@@ -74,6 +185,48 @@ const allTools: Tool[] = [
     title: "Random Number Generator",
     category: "Text & Writing",
     href: "/tools/random-number-generator",
+  },
+  {
+    title: "Lorem Ipsum Generator",
+    category: "Text & Writing",
+    href: "/tools/lorem-ipsum-generator",
+    newlyAdded: true,
+  },
+  {
+    title: "Random Name Generator",
+    category: "Text & Writing",
+    href: "/tools/random-name-generator",
+    newlyAdded: true,
+  },
+  {
+    title: "Markdown to HTML",
+    category: "Text & Writing",
+    href: "/tools/markdown-to-html",
+    newlyAdded: true,
+  },
+  {
+    title: "Remove Duplicate Lines",
+    category: "Text & Writing",
+    href: "/tools/remove-duplicate-lines",
+    newlyAdded: true,
+  },
+  {
+    title: "Random Quote Generator",
+    category: "Text & Writing",
+    href: "/tools/random-quote-generator",
+    newlyAdded: true,
+  },
+  {
+    title: "Case Converter",
+    category: "Text & Writing",
+    href: "/tools/case-converter",
+    newlyAdded: true,
+  },
+  {
+    title: "Morse Code Translator",
+    category: "Text & Writing",
+    href: "/tools/morse-code-translator",
+    newlyAdded: true,
   },
 
   // Brain Games
@@ -329,6 +482,84 @@ const allTools: Tool[] = [
     category: "Developer Tools",
     href: "/tools/favicon-generator",
   },
+  {
+    title: "JSON Formatter",
+    category: "Developer Tools",
+    href: "/tools/json-formatter",
+    newlyAdded: true,
+  },
+  {
+    title: "Regex Tester",
+    category: "Developer Tools",
+    href: "/tools/regex-tester",
+    newlyAdded: true,
+  },
+  {
+    title: "XML Formatter",
+    category: "Developer Tools",
+    href: "/tools/xml-formatter",
+    newlyAdded: true,
+  },
+  {
+    title: "Base64 Decoder",
+    category: "Developer Tools",
+    href: "/tools/base64-decoder",
+    newlyAdded: true,
+  },
+  {
+    title: "Base64 Encoder",
+    category: "Developer Tools",
+    href: "/tools/base64-encoder",
+    newlyAdded: true,
+  },
+  {
+    title: "UUID Generator",
+    category: "Developer Tools",
+    href: "/tools/uuid-generator",
+    newlyAdded: true,
+  },
+  {
+    title: "JSON Validator",
+    category: "Developer Tools",
+    href: "/tools/json-validator",
+    newlyAdded: true,
+  },
+  {
+    title: "URL Encoder/Decoder",
+    category: "Developer Tools",
+    href: "/tools/url-encoder-decoder",
+    newlyAdded: true,
+  },
+  {
+    title: "YAML to JSON",
+    category: "Developer Tools",
+    href: "/tools/yaml-to-json",
+    newlyAdded: true,
+  },
+  {
+    title: "SQL Formatter",
+    category: "Developer Tools",
+    href: "/tools/sql-formatter",
+    newlyAdded: true,
+  },
+  {
+    title: "CSS Minifier",
+    category: "Developer Tools",
+    href: "/tools/css-minifier",
+    newlyAdded: true,
+  },
+  {
+    title: "HTML Formatter",
+    category: "Developer Tools",
+    href: "/tools/html-formatter",
+    newlyAdded: true,
+  },
+  {
+    title: "JSON to CSV",
+    category: "Developer Tools",
+    href: "/tools/json-to-csv",
+    newlyAdded: true,
+  },
 
   // Creators
   {
@@ -545,6 +776,7 @@ export default function Home() {
                 >
                   <div className="tool-card-top">
                     <span className="tool-category">{tool.category}</span>
+                    {tool.newlyAdded && <span className="tool-new">New</span>}
                     <span className="tool-arrow">↗</span>
                   </div>
 
