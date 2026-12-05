@@ -69,9 +69,10 @@ export default function CurrencyConverter() {
       const response = await fetch(`/tools/currency-converter/rates?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, { signal: controller.signal });
       if (!response.ok) throw new Error("The exchange-rate service could not complete this conversion. Try again shortly.");
       const data = await response.json() as { amount?: number; base?: string; date?: string; rates?: Record<string, number> };
-      const rate = data.rates?.[to];
+      const rate = data.rates?.[to] ?? Number.NaN;
       if (!Number.isFinite(rate) || !data.date) throw new Error("The exchange-rate service returned an incomplete result.");
-      if (!Number.isFinite(numericAmount * rate)) throw new Error("The converted amount is too large to represent.");
+      const convertedAmount = numericAmount * rate;
+      if (!Number.isFinite(convertedAmount)) throw new Error("The converted amount is too large to represent.");
       setResult({ amount: numericAmount, from, to, rate, date: data.date, source: "Frankfurter" });
     } catch (reason) {
       if (!controller.signal.aborted) {

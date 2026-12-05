@@ -8,7 +8,10 @@ function supportedVideoType() {
   return ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"].find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 }
 
-type CaptureVideo = HTMLVideoElement & { webkitCaptureStream?: () => MediaStream };
+type CaptureVideo = HTMLVideoElement & {
+  captureStream: () => MediaStream;
+  webkitCaptureStream?: () => MediaStream;
+};
 
 export default function VideoCompressor() {
   const fileInput = useRef<HTMLInputElement>(null);
@@ -107,9 +110,12 @@ export default function VideoCompressor() {
       });
       if (!Number.isFinite(video.duration) || video.duration <= 0) throw new Error("The video duration could not be read.");
       if (video.duration > 300) throw new Error("This browser-based compressor is limited to clips up to 5 minutes.");
-      const capture = video.captureStream ?? video.webkitCaptureStream;
+      const capture = typeof video.captureStream === "function"
+        ? video.captureStream.bind(video)
+        : video.webkitCaptureStream?.bind(video);
       if (!capture) throw new Error("This browser cannot capture the video's audio track. Try a browser with HTMLMediaElement.captureStream support.");
-      sourceStream = capture.call(video);
+      const capturedVideoStream = capture();
+      sourceStream = capturedVideoStream;
       const maxEdge = 1920;
       const resize = Math.min(scale / 100, maxEdge / Math.max(video.videoWidth, video.videoHeight), 1);
       const width = Math.max(2, Math.round(video.videoWidth * resize / 2) * 2);
@@ -121,11 +127,12 @@ export default function VideoCompressor() {
       if (!context) throw new Error("Canvas video encoding is unavailable.");
       context.imageSmoothingEnabled = true;
       context.imageSmoothingQuality = "high";
-      canvasStream = canvas.captureStream(24);
-      const audioTracks = includeAudio ? sourceStream.getAudioTracks() : [];
+      const capturedCanvasStream = canvas.captureStream(24);
+      canvasStream = capturedCanvasStream;
+      const audioTracks = includeAudio ? capturedVideoStream.getAudioTracks() : [];
       const audioUnavailable = includeAudio && audioTracks.length === 0;
-      const stream = new MediaStream([...canvasStream.getVideoTracks(), ...audioTracks]);
-      streamsRef.current = [stream, sourceStream, canvasStream];
+      const stream = new MediaStream([...capturedCanvasStream.getVideoTracks(), ...audioTracks]);
+      streamsRef.current = [stream, capturedVideoStream, capturedCanvasStream];
       const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: bitrate * 1_000_000 });
       recorderRef.current = recorder;
       const chunks: Blob[] = [];
