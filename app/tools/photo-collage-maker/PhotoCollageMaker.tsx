@@ -1,73 +1,1880 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ToolShell from "../ToolShell";
 
+/* -------------------------------------------------------------------------- */
+/*  Types and constants                                                       */
+/* -------------------------------------------------------------------------- */
+
 type Format = "image/png" | "image/jpeg" | "image/webp";
-export default function PhotoCollageMaker() {
-  const [files, setFiles] = useState<File[]>([]); const [result, setResult] = useState("");
-  const [columns, setColumns] = useState(2); const [gap, setGap] = useState(16); const [background, setBackground] = useState("#ffffff");
-  const [layout, setLayout] = useState<"grid" | "featured">("grid"); const [fit, setFit] = useState<"cover" | "contain">("cover"); const [resultSize, setResultSize] = useState(0); const [resultDimensions, setResultDimensions] = useState<[number, number] | null>(null);
-  const [format, setFormat] = useState<Format>("image/webp"); const [resultFormat, setResultFormat] = useState<Format>("image/webp"); const [quality, setQuality] = useState(82); const [error, setError] = useState(""); const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-  useEffect(() => { if (result) return () => URL.revokeObjectURL(result); }, [result]);
-  function reset() { setFiles([]); setResult(""); setColumns(2); setGap(16); setBackground("#ffffff"); setLayout("grid"); setFit("cover"); setResultSize(0); setResultDimensions(null); setFormat("image/webp"); setResultFormat("image/webp"); setQuality(82); setError(""); setMessage(""); setBusy(false); }
-  async function createCollage() {
-    setError(""); setMessage(""); setResult(""); setResultSize(0); setResultDimensions(null);
-    if (files.length < 2) { setError("Choose at least two images for a collage."); return; }
-    if (files.length > 20 || (layout === "grid" && (!Number.isInteger(columns) || columns < 1 || columns > 6)) || !Number.isInteger(gap) || gap < 0 || gap > 60 || quality < 20 || quality > 100) { setError("Check the queue, layout, gutter and export quality settings."); return; }
-    setBusy(true);
-    let images: ImageBitmap[] = [];
-    try {
-      for (const file of files) {
-        if (file.size > 100 * 1024 * 1024) throw new Error("Choose images smaller than 100 MB each.");
-        let image: ImageBitmap;
-        try { image = await createImageBitmap(file); } catch { throw new Error(`Could not open ${file.name}. Choose a browser-supported image.`); }
-        if (image.width * image.height > 120000000) { image.close(); throw new Error(`${file.name} exceeds the 120-megapixel source limit.`); }
-        images.push(image);
-      }
-      const count = Math.max(1, Math.min(6, Math.floor(columns)));
-      const cellWidth = 600; const cellHeight = 450; const padding = Math.max(0, Math.min(60, Math.floor(gap)));
-      const featuredRows = Math.max(1, Math.ceil((images.length - 1) / 2));
-      const width = layout === "grid" ? count * cellWidth + (count + 1) * padding : 1600 + 3 * padding;
-      const height = layout === "grid" ? Math.ceil(images.length / count) * cellHeight + (Math.ceil(images.length / count) + 1) * padding : featuredRows * 300 + (featuredRows + 1) * padding;
-      if (width * height > 60000000) throw new Error("The collage dimensions are too large to export safely.");
-      const canvas = document.createElement("canvas"); canvas.width = width; canvas.height = height; const context = canvas.getContext("2d");
-      if (!context) throw new Error("Your browser could not create an image canvas.");
-      context.fillStyle = background; context.fillRect(0, 0, width, height);
-      const drawPhoto = (image: ImageBitmap, x: number, y: number, targetWidth: number, targetHeight: number) => {
-        context.save(); context.beginPath(); context.rect(x, y, targetWidth, targetHeight); context.clip();
-        const scale = fit === "cover" ? Math.max(targetWidth / image.width, targetHeight / image.height) : Math.min(targetWidth / image.width, targetHeight / image.height);
-        const drawWidth = image.width * scale; const drawHeight = image.height * scale;
-        if (fit === "cover") { context.beginPath(); context.rect(x, y, targetWidth, targetHeight); context.clip(); }
-        context.drawImage(image, x + (targetWidth - drawWidth) / 2, y + (targetHeight - drawHeight) / 2, drawWidth, drawHeight); context.restore();
-      };
-      if (layout === "grid") images.forEach((image, index) => drawPhoto(image, padding + (index % count) * (cellWidth + padding), padding + Math.floor(index / count) * (cellHeight + padding), cellWidth, cellHeight));
-      else images.forEach((image, index) => {
-        if (index === 0) drawPhoto(image, padding, padding, 800, height - padding * 2);
-        else { const item = index - 1; drawPhoto(image, padding * 2 + 800 + (item % 2) * (400 + padding), padding + Math.floor(item / 2) * (300 + padding), 400, 300); }
-      });
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Your browser could not export the collage.")), format, quality / 100));
-      if (blob.type !== format) throw new Error(`This browser did not export ${format.split("/")[1].toUpperCase()} as requested.`);
-      setResultFormat(format); setResult(URL.createObjectURL(blob)); setResultSize(blob.size); setResultDimensions([width, height]); setMessage(`Collage ready · ${files.length} photos · ${layout === "grid" ? `${count}-column grid` : "featured layout"}.`);
-    } catch (caught) { setError(caught instanceof Error ? caught.message : "The collage could not be created."); }
-    finally { images.forEach((image) => image.close()); setBusy(false); }
+type LayoutMode = "grid" | "featured" | "mosaic";
+type Fit = "cover" | "contain";
+type AspectKey = "1:1" | "4:3" | "3:2" | "16:9" | "4:5" | "3:4" | "2:3";
+
+interface Settings {
+  layout: LayoutMode;
+  columns: number;
+  aspect: AspectKey;
+  fit: Fit;
+  gap: number;
+  margin: number;
+  radius: number;
+  background: string;
+  transparent: boolean;
+  centerLast: boolean;
+  rowHeight: number;
+  outputWidth: number;
+  format: Format;
+  quality: number;
+  filename: string;
+}
+
+interface Item {
+  id: string;
+  key: string;
+  name: string;
+  size: number;
+  thumb: string;
+  status: "loading" | "ready" | "error";
+  width: number;
+  height: number;
+  origWidth: number;
+  origHeight: number;
+  error?: string;
+}
+
+interface Rect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface Layout {
+  width: number;
+  height: number;
+  rects: Rect[];
+}
+
+const DEFAULTS: Settings = {
+  layout: "grid",
+  columns: 3,
+  aspect: "4:3",
+  fit: "cover",
+  gap: 16,
+  margin: 16,
+  radius: 0,
+  background: "#ffffff",
+  transparent: false,
+  centerLast: true,
+  rowHeight: 26,
+  outputWidth: 2400,
+  format: "image/webp",
+  quality: 88,
+  filename: "photo-collage",
+};
+
+const ASPECTS: Record<AspectKey, number> = {
+  "1:1": 1,
+  "4:3": 4 / 3,
+  "3:2": 3 / 2,
+  "16:9": 16 / 9,
+  "4:5": 4 / 5,
+  "3:4": 3 / 4,
+  "2:3": 2 / 3,
+};
+
+const ASPECT_KEYS = Object.keys(ASPECTS) as AspectKey[];
+const SWATCHES = ["#ffffff", "#f3f4f6", "#111827", "#000000", "#fde68a", "#fbcfe8"];
+const WIDTH_PRESETS = [1200, 2000, 3000, 4000];
+
+const MIN_PHOTOS = 2;
+const MAX_PHOTOS = 30;
+const MAX_FILE_BYTES = 100 * 1024 * 1024;
+const MAX_SOURCE_PIXELS = 200_000_000;
+const WORKING_MAX_SIDE = 4096;
+const MAX_CANVAS_SIDE = 16384;
+const MAX_CANVAS_PIXELS = 64_000_000;
+const PREVIEW_MAX_WIDTH = 1400;
+
+/* -------------------------------------------------------------------------- */
+/*  Pure helpers                                                              */
+/* -------------------------------------------------------------------------- */
+
+function computeLayout(ratios: number[], s: Settings): Layout {
+  const n = ratios.length;
+  const W = s.outputWidth;
+  if (n < MIN_PHOTOS) {
+    return { width: W, height: Math.round(W * 0.6), rects: [] };
   }
-  function download() { if (!result) return; const extension = resultFormat === "image/jpeg" ? "jpg" : resultFormat.split("/")[1]; const a = document.createElement("a"); a.href = result; a.download = `photo-collage.${extension}`; a.click(); }
-  return <ToolShell title="Photo Collage Maker" wide onReset={reset}><div className="suite-workspace">
-    <div className="suite-workspace-intro"><div><span className="suite-eyebrow">IMAGE STUDIO · PRIVATE BY DESIGN</span><p>Compose a balanced grid or featured-first collage, tune cell fit and gutters, and export one image file.</p></div><span className="suite-local-badge">Files stay in your browser</span></div>
-    <div className="suite-grid"><section className="suite-card"><h3>Photo queue</h3><label className="suite-drop"><span className="suite-drop-icon">＋</span><strong>{files.length ? `${files.length} photos selected` : "Select 2–20 images"}</strong><small>Processing stays in your browser. Selection order determines layout order.</small><input type="file" accept="image/*" multiple disabled={busy} onChange={(event) => { const selected = Array.from(event.currentTarget.files ?? []).slice(0, 20); setFiles(selected); setResult(""); setError(""); setMessage(selected.length === (event.currentTarget.files?.length ?? 0) ? "" : "Only the first 20 selected images were added."); }} /></label>{files.length > 0 && <ol className="suite-muted" style={{ paddingLeft: 22 }}>{files.map((file, index) => <li key={`${file.name}-${file.lastModified}-${index}`} style={{ margin: "8px 0" }}>{file.name}<span style={{ display: "inline-flex", gap: 4, marginLeft: 8 }}><button type="button" className="tool-secondary-button" disabled={busy || index === 0} onClick={() => { setFiles((current) => { const next = [...current]; [next[index - 1], next[index]] = [next[index], next[index - 1]]; return next; }); setResult(""); }} aria-label={`Move ${file.name} up`}>↑</button><button type="button" className="tool-secondary-button" disabled={busy || index === files.length - 1} onClick={() => { setFiles((current) => { const next = [...current]; [next[index + 1], next[index]] = [next[index], next[index + 1]]; return next; }); setResult(""); }} aria-label={`Move ${file.name} down`}>↓</button><button type="button" className="tool-secondary-button" disabled={busy} onClick={() => { setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index)); setResult(""); }} aria-label={`Remove ${file.name}`}>Remove</button></span></li>)}</ol>}</section>
-    <section className="suite-card"><h3>Layout and export</h3><label className="suite-field"><span>Composition</span><select className="tool-input" value={layout} onChange={(event) => setLayout(event.target.value as "grid" | "featured")}><option value="grid">Balanced grid</option><option value="featured">Featured first photo</option></select></label>{layout === "grid" && <label className="suite-field"><span>Columns</span><input className="tool-input" type="number" min="1" max="6" value={columns} onChange={(event) => setColumns(Math.max(1, Math.min(6, Number(event.target.value))))} /></label>}<label className="suite-field"><span>Photo fit</span><select className="tool-input" value={fit} onChange={(event) => setFit(event.target.value as "cover" | "contain")}><option value="cover">Fill cells · crop edges</option><option value="contain">Fit whole photo · use background bars</option></select></label><label className="suite-field"><span>Gutter · pixels</span><input className="tool-input" type="number" min="0" max="60" value={gap} onChange={(event) => setGap(Math.max(0, Math.min(60, Number(event.target.value))))} /></label><label className="suite-field"><span>Canvas background</span><input className="tool-input" type="color" value={background} onChange={(event) => setBackground(event.target.value)} /></label><label className="suite-field"><span>Export format</span><select className="tool-input" value={format} onChange={(event) => setFormat(event.target.value as Format)}><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label>{format !== "image/png" && <label className="suite-field"><span>Quality <b>{quality}%</b></span><input type="range" min="20" max="100" value={quality} onChange={(event) => setQuality(Number(event.target.value))} /></label>}<p className="suite-muted">Choose fill to crop photo edges into equal cells, or fit to show every pixel with background bars. Reorder the queue to change placement.</p><button className="btn" type="button" disabled={busy || files.length < 2} onClick={() => void createCollage()}>{busy ? "Creating…" : "Create collage"}</button></section></div>
-    {(error || message) && <p className={`suite-message${error ? " is-error" : ""}`} role={error ? "alert" : "status"}>{error || message}</p>}{result && <section className="suite-output"><div className="suite-output-heading"><h3>Collage preview</h3><span className="suite-muted">{resultDimensions?.[0]} × {resultDimensions?.[1]}px · {(resultSize / 1024).toFixed(1)} KB</span></div><div className="suite-output-preview"><img src={result} alt="Generated photo collage preview" /></div><button className="btn" type="button" onClick={download}>Download collage</button></section>}
-    <style jsx>{`
-      .suite-drop{position:relative;display:grid;gap:6px;min-height:112px;align-content:center;padding:16px 18px;border:1px dashed #d6deea;border-radius:14px;background:linear-gradient(135deg,#fff7f2,#fff);cursor:pointer;transition:border-color .18s,box-shadow .18s}
-      .suite-drop:hover,.suite-drop:focus-within{border-color:#ff7a47;box-shadow:0 0 0 3px rgba(255,90,31,.1)}
-      .suite-drop strong{color:#172033;font-size:13px;overflow-wrap:anywhere}
-      .suite-drop small{color:#687489;font-size:11px;line-height:1.45}
-      .suite-drop-icon{display:grid;width:32px;height:32px;place-items:center;border-radius:10px;color:#c44b20;background:#fff0e8;font-size:22px}
-      .suite-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-      .suite-image-preview,.suite-output-preview{display:grid;gap:8px;margin-top:14px;padding:9px;border:1px solid #e5e9f0;border-radius:13px;background:linear-gradient(135deg,#f6f8fb,#fff)}
-      .suite-image-preview img,.suite-output-preview img{display:block;width:100%;max-height:420px;border-radius:9px;object-fit:contain}
-    `}</style>
-  </div></ToolShell>;
+
+  const m = s.margin;
+  const g = s.gap;
+  const avail = Math.max(1, W - 2 * m);
+  const rects: Rect[] = [];
+  let H = 0;
+
+  if (s.layout === "grid") {
+    const c = Math.max(1, Math.min(s.columns, n));
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw / ASPECTS[s.aspect];
+    const rows = Math.ceil(n / c);
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / c);
+      const col = i % c;
+      const inRow = row === rows - 1 ? n - row * c : c;
+      const offset =
+        s.centerLast && inRow < c ? ((c - inRow) * (cw + g)) / 2 : 0;
+      rects.push({
+        x: m + offset + col * (cw + g),
+        y: m + row * (ch + g),
+        w: cw,
+        h: ch,
+      });
+    }
+    H = 2 * m + rows * ch + (rows - 1) * g;
+  } else if (s.layout === "featured") {
+    const inner = avail - g;
+    const heroW = inner * 0.6;
+    const restW = inner - heroW;
+    const sw = (restW - g) / 2;
+    const sh = sw / ASPECTS[s.aspect];
+    const small = n - 1;
+    const rows = Math.ceil(small / 2);
+    const heroH = rows * sh + (rows - 1) * g;
+    rects.push({ x: m, y: m, w: heroW, h: heroH });
+    for (let i = 0; i < small; i++) {
+      const row = Math.floor(i / 2);
+      const col = i % 2;
+      const inRow = row === rows - 1 ? small - row * 2 : 2;
+      const offset = s.centerLast && inRow < 2 ? (sw + g) / 2 : 0;
+      rects.push({
+        x: m + heroW + g + offset + col * (sw + g),
+        y: m + row * (sh + g),
+        w: sw,
+        h: sh,
+      });
+    }
+    H = 2 * m + heroH;
+  } else {
+    // Mosaic: justified rows that keep every photo's natural proportions.
+    const target = Math.max(40, (avail * s.rowHeight) / 100);
+    const rowsOut: { start: number; end: number; h: number; full: boolean }[] =
+      [];
+    let start = 0;
+    let sum = 0;
+    for (let i = 0; i < n; i++) {
+      sum += ratios[i];
+      const count = i - start + 1;
+      if (sum * target + (count - 1) * g >= avail) {
+        rowsOut.push({
+          start,
+          end: i,
+          h: (avail - (count - 1) * g) / sum,
+          full: true,
+        });
+        start = i + 1;
+        sum = 0;
+      }
+    }
+    if (start < n) {
+      rowsOut.push({ start, end: n - 1, h: target, full: false });
+    }
+    let y = m;
+    rowsOut.forEach((row, rowIndex) => {
+      const count = row.end - row.start + 1;
+      let rowRatio = 0;
+      for (let i = row.start; i <= row.end; i++) rowRatio += ratios[i];
+      const rowWidth = rowRatio * row.h + (count - 1) * g;
+      let x = m + (!row.full && s.centerLast ? (avail - rowWidth) / 2 : 0);
+      for (let i = row.start; i <= row.end; i++) {
+        const w = ratios[i] * row.h;
+        rects.push({ x, y, w, h: row.h });
+        x += w + g;
+      }
+      y += row.h + (rowIndex < rowsOut.length - 1 ? g : 0);
+    });
+    H = y + m;
+  }
+
+  return { width: W, height: Math.max(1, Math.round(H)), rects };
+}
+
+function fitScale(layout: Layout): number {
+  const side = Math.max(layout.width, layout.height);
+  const area = layout.width * layout.height;
+  return Math.min(1, MAX_CANVAS_SIDE / side, Math.sqrt(MAX_CANVAS_PIXELS / area));
+}
+
+function roundedRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+) {
+  const r = Math.max(0, Math.min(radius, w / 2, h / 2));
+  ctx.beginPath();
+  if (r === 0) {
+    ctx.rect(x, y, w, h);
+    return;
+  }
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function drawCollage(
+  canvas: HTMLCanvasElement,
+  layout: Layout,
+  scale: number,
+  bitmaps: ImageBitmap[],
+  opts: { fit: Fit; radius: number; background: string; transparent: boolean },
+) {
+  canvas.width = Math.max(1, Math.round(layout.width * scale));
+  canvas.height = Math.max(1, Math.round(layout.height * scale));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Your browser could not create an image canvas.");
+  if (opts.transparent) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = opts.background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+
+  layout.rects.forEach((rect, index) => {
+    const img = bitmaps[index];
+    if (!img) return;
+    // Snap to whole device pixels so neighbouring cells never leave seams.
+    const x0 = Math.round(rect.x * scale);
+    const y0 = Math.round(rect.y * scale);
+    const x1 = Math.round((rect.x + rect.w) * scale);
+    const y1 = Math.round((rect.y + rect.h) * scale);
+    const w = x1 - x0;
+    const h = y1 - y0;
+    if (w < 1 || h < 1) return;
+
+    const k =
+      opts.fit === "cover"
+        ? Math.max(w / img.width, h / img.height)
+        : Math.min(w / img.width, h / img.height);
+    const dw = img.width * k;
+    const dh = img.height * k;
+    const dx = x0 + (w - dw) / 2;
+    const dy = y0 + (h - dh) / 2;
+
+    ctx.save();
+    if (opts.fit === "cover") {
+      roundedRectPath(ctx, x0, y0, w, h, opts.radius * scale);
+    } else {
+      roundedRectPath(ctx, dx, dy, dw, dh, opts.radius * scale);
+    }
+    ctx.clip();
+    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.restore();
+  });
+}
+
+async function decodeFile(file: File) {
+  let source: ImageBitmap;
+  try {
+    try {
+      source = await createImageBitmap(file, {
+        imageOrientation: "from-image",
+      } as unknown as ImageBitmapOptions);
+    } catch {
+      source = await createImageBitmap(file);
+    }
+  } catch {
+    throw new Error("Unsupported or damaged image");
+  }
+  const origWidth = source.width;
+  const origHeight = source.height;
+  if (origWidth * origHeight > MAX_SOURCE_PIXELS) {
+    source.close();
+    throw new Error("Larger than 200 megapixels");
+  }
+  const longSide = Math.max(origWidth, origHeight);
+  if (longSide <= WORKING_MAX_SIDE) {
+    return { bitmap: source, origWidth, origHeight };
+  }
+  // Keep a downscaled working copy so 30 large photos do not exhaust memory.
+  const k = WORKING_MAX_SIDE / longSide;
+  const w = Math.max(1, Math.round(origWidth * k));
+  const h = Math.max(1, Math.round(origHeight * k));
+  const tmp = document.createElement("canvas");
+  tmp.width = w;
+  tmp.height = h;
+  const ctx = tmp.getContext("2d");
+  if (!ctx) {
+    source.close();
+    throw new Error("Your browser could not create an image canvas.");
+  }
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(source, 0, 0, w, h);
+  source.close();
+  const bitmap = await createImageBitmap(tmp);
+  tmp.width = 0;
+  tmp.height = 0;
+  return { bitmap, origWidth, origHeight };
+}
+
+function formatBytes(bytes: number) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+}
+
+function extensionFor(type: string) {
+  if (type === "image/jpeg") return "jpg";
+  if (type === "image/webp") return "webp";
+  return "png";
+}
+
+function labelFor(type: string) {
+  return extensionFor(type).toUpperCase();
+}
+
+function sanitizeFilename(value: string) {
+  const clean = value
+    .replace(/\.[a-z0-9]{2,4}$/i, "")
+    .replace(/[^\w\- ]+/g, "")
+    .trim()
+    .replace(/\s+/g, "-");
+  return clean || "photo-collage";
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Small controls                                                            */
+/* -------------------------------------------------------------------------- */
+
+function Slider(props: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  suffix?: string;
+  disabled?: boolean;
+  onChange: (value: number) => void;
+}) {
+  const { label, value, min, max, step = 1, suffix = "", disabled } = props;
+  return (
+    <label className="pcm-field">
+      <span className="pcm-label">
+        {label}
+        <b>
+          {value}
+          {suffix}
+        </b>
+      </span>
+      <input
+        className="pcm-range"
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => props.onChange(Number(e.target.value))}
+      />
+    </label>
+  );
+}
+
+function Segmented<T extends string>(props: {
+  label: string;
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="pcm-field" role="group" aria-label={props.label}>
+      <span className="pcm-label">{props.label}</span>
+      <div className="pcm-seg">
+        {props.options.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={props.value === option.value}
+            className={props.value === option.value ? "is-on" : ""}
+            onClick={() => props.onChange(option.value)}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Toggle(props: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <label className={`pcm-toggle${props.disabled ? " is-disabled" : ""}`}>
+      <span>
+        {props.label}
+        {props.hint && <small>{props.hint}</small>}
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={props.checked}
+        disabled={props.disabled}
+        onChange={(e) => props.onChange(e.target.checked)}
+      />
+      <i aria-hidden="true" />
+    </label>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Component                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export default function PhotoCollageMaker() {
+  const [items, setItems] = useState<Item[]>([]);
+  const [settings, setSettings] = useState<Settings>(DEFAULTS);
+  const [busy, setBusy] = useState<"" | "download" | "copy">("");
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [fileOver, setFileOver] = useState(false);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [overIndex, setOverIndex] = useState<number | null>(null);
+  const [canCopy, setCanCopy] = useState(false);
+
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const itemsRef = useRef<Item[]>([]);
+  const bitmapsRef = useRef<Map<string, ImageBitmap>>(new Map());
+  const removedRef = useRef<Set<string>>(new Set());
+  const counterRef = useRef(0);
+  const generationRef = useRef(0);
+
+  itemsRef.current = items;
+
+  const set = useCallback(
+    <K extends keyof Settings>(key: K, value: Settings[K]) =>
+      setSettings((prev) => ({ ...prev, [key]: value })),
+    [],
+  );
+
+  useEffect(() => {
+    setCanCopy(
+      typeof ClipboardItem !== "undefined" &&
+        typeof navigator !== "undefined" &&
+        !!navigator.clipboard?.write,
+    );
+  }, []);
+
+  /* ----------------------------- derived state ---------------------------- */
+
+  const readyItems = useMemo(
+    () => items.filter((item) => item.status === "ready"),
+    [items],
+  );
+  const loadingCount = items.filter((item) => item.status === "loading").length;
+  const failedCount = items.filter((item) => item.status === "error").length;
+
+  const layout = useMemo(
+    () =>
+      computeLayout(
+        readyItems.map((item) => item.width / item.height),
+        settings,
+      ),
+    [readyItems, settings],
+  );
+
+  const exportScale = fitScale(layout);
+  const finalWidth = Math.round(layout.width * exportScale);
+  const finalHeight = Math.round(layout.height * exportScale);
+  const megapixels = (finalWidth * finalHeight) / 1_000_000;
+  const wasScaledDown = exportScale < 1;
+  const jpegSelected = settings.format === "image/jpeg";
+  const transparentActive = settings.transparent && !jpegSelected;
+  const canBuild = readyItems.length >= MIN_PHOTOS;
+
+  /* ------------------------------ live preview ---------------------------- */
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !canBuild) return;
+    const timer = window.setTimeout(() => {
+      const bitmaps = readyItems
+        .map((item) => bitmapsRef.current.get(item.id))
+        .filter((bitmap): bitmap is ImageBitmap => !!bitmap);
+      if (bitmaps.length !== readyItems.length) return;
+      try {
+        const previewScale = Math.min(
+          exportScale,
+          PREVIEW_MAX_WIDTH / layout.width,
+        );
+        drawCollage(canvas, layout, previewScale, bitmaps, {
+          fit: settings.fit,
+          radius: settings.radius,
+          background: settings.background,
+          transparent: transparentActive,
+        });
+      } catch (caught) {
+        setError(
+          caught instanceof Error ? caught.message : "Preview failed to draw.",
+        );
+      }
+    }, 90);
+    return () => window.clearTimeout(timer);
+  }, [
+    canBuild,
+    readyItems,
+    layout,
+    exportScale,
+    settings.fit,
+    settings.radius,
+    settings.background,
+    transparentActive,
+  ]);
+
+  /* ----------------------------- file handling ---------------------------- */
+
+  const releaseItem = useCallback((item: Item) => {
+    removedRef.current.add(item.id);
+    bitmapsRef.current.get(item.id)?.close();
+    bitmapsRef.current.delete(item.id);
+    URL.revokeObjectURL(item.thumb);
+  }, []);
+
+  const addFiles = useCallback(async (list: File[]) => {
+    setError("");
+    const images = list.filter((file) => file.type.startsWith("image/"));
+    const notes: string[] = [];
+    if (images.length < list.length) {
+      notes.push(`${list.length - images.length} non-image file(s) skipped`);
+    }
+
+    const existing = new Set(itemsRef.current.map((item) => item.key));
+    const fresh: { item: Item; file: File }[] = [];
+    let duplicates = 0;
+    let overflow = 0;
+    const room = MAX_PHOTOS - itemsRef.current.length;
+
+    for (const file of images) {
+      const key = `${file.name}|${file.size}|${file.lastModified}`;
+      if (existing.has(key)) {
+        duplicates++;
+        continue;
+      }
+      if (fresh.length >= room) {
+        overflow++;
+        continue;
+      }
+      existing.add(key);
+      counterRef.current += 1;
+      fresh.push({
+        file,
+        item: {
+          id: `photo-${counterRef.current}`,
+          key,
+          name: file.name,
+          size: file.size,
+          thumb: URL.createObjectURL(file),
+          status: "loading",
+          width: 1,
+          height: 1,
+          origWidth: 0,
+          origHeight: 0,
+        },
+      });
+    }
+    if (duplicates) notes.push(`${duplicates} duplicate(s) skipped`);
+    if (overflow) notes.push(`limit of ${MAX_PHOTOS} photos reached`);
+    if (notes.length) setMessage(notes.join(", ") + ".");
+    else setMessage("");
+    if (!fresh.length) return;
+
+    const generation = generationRef.current;
+    const added = fresh.map((entry) => entry.item);
+    itemsRef.current = [...itemsRef.current, ...added];
+    setItems((prev) => [...prev, ...added]);
+
+    const patch = (id: string, changes: Partial<Item>) =>
+      setItems((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+      );
+
+    for (const { item, file } of fresh) {
+      if (generation !== generationRef.current || removedRef.current.has(item.id))
+        continue;
+      try {
+        if (file.size > MAX_FILE_BYTES) throw new Error("Larger than 100 MB");
+        const decoded = await decodeFile(file);
+        if (
+          generation !== generationRef.current ||
+          removedRef.current.has(item.id)
+        ) {
+          decoded.bitmap.close();
+          continue;
+        }
+        bitmapsRef.current.set(item.id, decoded.bitmap);
+        patch(item.id, {
+          status: "ready",
+          width: decoded.bitmap.width,
+          height: decoded.bitmap.height,
+          origWidth: decoded.origWidth,
+          origHeight: decoded.origHeight,
+        });
+      } catch (caught) {
+        patch(item.id, {
+          status: "error",
+          error: caught instanceof Error ? caught.message : "Could not open",
+        });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPaste = (event: ClipboardEvent) => {
+      const files = Array.from(event.clipboardData?.files ?? []).filter(
+        (file) => file.type.startsWith("image/"),
+      );
+      if (files.length) {
+        event.preventDefault();
+        void addFiles(files);
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [addFiles]);
+
+  useEffect(() => {
+    const bitmaps = bitmapsRef.current;
+    return () => {
+      itemsRef.current.forEach((item) => URL.revokeObjectURL(item.thumb));
+      bitmaps.forEach((bitmap) => bitmap.close());
+      bitmaps.clear();
+    };
+  }, []);
+
+  const removeItem = (id: string) => {
+    const target = itemsRef.current.find((item) => item.id === id);
+    if (target) releaseItem(target);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    setMessage("");
+  };
+
+  const clearAll = useCallback(() => {
+    generationRef.current += 1;
+    itemsRef.current.forEach(releaseItem);
+    itemsRef.current = [];
+    setItems([]);
+  }, [releaseItem]);
+
+  const moveItem = (from: number, to: number) => {
+    if (from === to || to < 0 || to >= itemsRef.current.length) return;
+    setItems((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  };
+
+  const shuffle = () =>
+    setItems((prev) => {
+      const next = [...prev];
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [next[i], next[j]] = [next[j], next[i]];
+      }
+      return next;
+    });
+
+  const sortByName = () =>
+    setItems((prev) =>
+      [...prev].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true }),
+      ),
+    );
+
+  const reverse = () => setItems((prev) => [...prev].reverse());
+
+  function reset() {
+    clearAll();
+    setSettings(DEFAULTS);
+    setError("");
+    setMessage("");
+    setBusy("");
+    setDragIndex(null);
+    setOverIndex(null);
+  }
+
+  /* -------------------------------- export -------------------------------- */
+
+  async function renderBlob(type: Format, quality: number) {
+    const bitmaps = readyItems
+      .map((item) => bitmapsRef.current.get(item.id))
+      .filter((bitmap): bitmap is ImageBitmap => !!bitmap);
+    if (bitmaps.length !== readyItems.length || bitmaps.length < MIN_PHOTOS) {
+      throw new Error("Wait for every photo to finish loading.");
+    }
+    const canvas = document.createElement("canvas");
+    try {
+      drawCollage(canvas, layout, exportScale, bitmaps, {
+        fit: settings.fit,
+        radius: settings.radius,
+        background: settings.background,
+        transparent: settings.transparent && type !== "image/jpeg",
+      });
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, type, quality / 100),
+      );
+      if (!blob) throw new Error("Your browser could not export the collage.");
+      return blob;
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  }
+
+  async function download() {
+    if (!canBuild || busy) return;
+    setError("");
+    setMessage("");
+    setBusy("download");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const blob = await renderBlob(settings.format, settings.quality);
+      const actual = blob.type || "image/png";
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = `${sanitizeFilename(settings.filename)}.${extensionFor(actual)}`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 15000);
+      const fellBack = actual !== settings.format;
+      setMessage(
+        `Saved ${labelFor(actual)}, ${finalWidth} x ${finalHeight} px, ${formatBytes(blob.size)}.` +
+          (fellBack
+            ? ` This browser cannot encode ${labelFor(settings.format)}, so it saved ${labelFor(actual)} instead.`
+            : "") +
+          (wasScaledDown
+            ? " The size was reduced to stay within browser canvas limits."
+            : ""),
+      );
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "The collage could not be created.",
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function copyImage() {
+    if (!canBuild || busy) return;
+    setError("");
+    setMessage("");
+    setBusy("copy");
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      const blob = await renderBlob("image/png", 100);
+      if (blob.type !== "image/png") {
+        throw new Error("This browser cannot copy images as PNG.");
+      }
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+      setMessage("Collage copied to the clipboard as PNG.");
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Copying failed. Use Download instead.",
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+
+  /* --------------------------------- render ------------------------------- */
+
+  const isGrid = settings.layout === "grid";
+  const isFeatured = settings.layout === "featured";
+  const isMosaic = settings.layout === "mosaic";
+  const working = busy !== "";
+
+  return (
+    <ToolShell title="Photo Collage Maker" wide onReset={reset}>
+      <div className="pcm">
+        <header className="pcm-head">
+          <div>
+            <h2>Build a collage from your own photos</h2>
+            <p>
+              Drop in up to {MAX_PHOTOS} photos, arrange them, and see the
+              result update as you change settings. Everything is processed
+              inside your browser and nothing is uploaded.
+            </p>
+          </div>
+          <span className="pcm-badge">Private, runs offline</span>
+        </header>
+
+        <div className="pcm-body">
+          {/* ---------------------------- controls ---------------------------- */}
+          <div className="pcm-side">
+            <section className="pcm-panel">
+              <div className="pcm-panel-head">
+                <h3>Photos</h3>
+                <span>
+                  {items.length} of {MAX_PHOTOS}
+                </span>
+              </div>
+
+              <label
+                className={`pcm-drop${fileOver ? " is-over" : ""}`}
+                onDragEnter={(e) => {
+                  if (e.dataTransfer.types.includes("Files")) {
+                    e.preventDefault();
+                    setFileOver(true);
+                  }
+                }}
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes("Files")) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = "copy";
+                  }
+                }}
+                onDragLeave={() => setFileOver(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setFileOver(false);
+                  void addFiles(Array.from(e.dataTransfer.files));
+                }}
+              >
+                <span className="pcm-drop-mark" aria-hidden="true">
+                  +
+                </span>
+                <strong>
+                  {items.length ? "Add more photos" : "Choose or drop photos"}
+                </strong>
+                <small>
+                  JPEG, PNG, WebP, AVIF, GIF and other formats your browser can
+                  open. You can also paste an image.
+                </small>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={(e) => {
+                    const input = e.currentTarget;
+                    const files = Array.from(input.files ?? []);
+                    input.value = "";
+                    void addFiles(files);
+                  }}
+                />
+              </label>
+
+              {items.length > 0 && (
+                <>
+                  <div className="pcm-tools">
+                    <button type="button" onClick={shuffle} disabled={items.length < 2}>
+                      Shuffle
+                    </button>
+                    <button type="button" onClick={sortByName} disabled={items.length < 2}>
+                      Sort by name
+                    </button>
+                    <button type="button" onClick={reverse} disabled={items.length < 2}>
+                      Reverse
+                    </button>
+                    <button type="button" className="is-danger" onClick={clearAll}>
+                      Clear all
+                    </button>
+                  </div>
+
+                  <ol className="pcm-thumbs">
+                    {items.map((item, index) => (
+                      <li
+                        key={item.id}
+                        draggable
+                        className={[
+                          item.status === "error" ? "is-error" : "",
+                          dragIndex === index ? "is-dragging" : "",
+                          overIndex === index && dragIndex !== index ? "is-target" : "",
+                        ].join(" ")}
+                        onDragStart={(e) => {
+                          setDragIndex(index);
+                          e.dataTransfer.effectAllowed = "move";
+                          e.dataTransfer.setData("text/plain", item.id);
+                        }}
+                        onDragOver={(e) => {
+                          if (dragIndex === null) return;
+                          e.preventDefault();
+                          setOverIndex(index);
+                        }}
+                        onDrop={(e) => {
+                          if (dragIndex === null) return;
+                          e.preventDefault();
+                          moveItem(dragIndex, index);
+                          setDragIndex(null);
+                          setOverIndex(null);
+                        }}
+                        onDragEnd={() => {
+                          setDragIndex(null);
+                          setOverIndex(null);
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={item.thumb} alt="" draggable={false} />
+                        <span className="pcm-num">{index + 1}</span>
+                        {item.status === "loading" && (
+                          <span className="pcm-state">Loading</span>
+                        )}
+                        {item.status === "error" && (
+                          <span className="pcm-state is-error" title={item.error}>
+                            {item.error}
+                          </span>
+                        )}
+                        <div className="pcm-thumb-actions">
+                          <button
+                            type="button"
+                            onClick={() => moveItem(index, index - 1)}
+                            disabled={index === 0}
+                            aria-label={`Move ${item.name} earlier`}
+                          >
+                            ‹
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveItem(index, index + 1)}
+                            disabled={index === items.length - 1}
+                            aria-label={`Move ${item.name} later`}
+                          >
+                            ›
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeItem(item.id)}
+                            aria-label={`Remove ${item.name}`}
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="pcm-hint">
+                    Drag thumbnails or use the arrows to change the order.
+                    Photos are placed left to right, top to bottom.
+                  </p>
+                </>
+              )}
+            </section>
+
+            <section className="pcm-panel">
+              <div className="pcm-panel-head">
+                <h3>Layout</h3>
+              </div>
+              <Segmented<LayoutMode>
+                label="Style"
+                value={settings.layout}
+                onChange={(value) => set("layout", value)}
+                options={[
+                  { value: "grid", label: "Grid" },
+                  { value: "featured", label: "Featured" },
+                  { value: "mosaic", label: "Mosaic" },
+                ]}
+              />
+              <p className="pcm-hint">
+                {isGrid && "Equal cells in rows and columns."}
+                {isFeatured && "The first photo is large, the rest sit beside it in pairs."}
+                {isMosaic && "Rows keep each photo's natural shape with no cropping."}
+              </p>
+
+              {isGrid && (
+                <Slider
+                  label="Columns"
+                  value={settings.columns}
+                  min={1}
+                  max={6}
+                  onChange={(value) => set("columns", value)}
+                />
+              )}
+
+              {(isGrid || isFeatured) && (
+                <div className="pcm-field">
+                  <span className="pcm-label">Cell shape</span>
+                  <div className="pcm-chips">
+                    {ASPECT_KEYS.map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        aria-pressed={settings.aspect === key}
+                        className={settings.aspect === key ? "is-on" : ""}
+                        onClick={() => set("aspect", key)}
+                      >
+                        {key}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(isGrid || isFeatured) && (
+                <Segmented<Fit>
+                  label="Photo fit"
+                  value={settings.fit}
+                  onChange={(value) => set("fit", value)}
+                  options={[
+                    { value: "cover", label: "Fill and crop" },
+                    { value: "contain", label: "Show whole photo" },
+                  ]}
+                />
+              )}
+
+              {isMosaic && (
+                <Slider
+                  label="Row height"
+                  value={settings.rowHeight}
+                  min={10}
+                  max={60}
+                  suffix="%"
+                  onChange={(value) => set("rowHeight", value)}
+                />
+              )}
+
+              <Toggle
+                label="Center the last row"
+                hint="Applies when the final row is not full"
+                checked={settings.centerLast}
+                onChange={(value) => set("centerLast", value)}
+              />
+            </section>
+
+            <section className="pcm-panel">
+              <div className="pcm-panel-head">
+                <h3>Spacing and style</h3>
+              </div>
+              <Slider
+                label="Gap between photos"
+                value={settings.gap}
+                min={0}
+                max={100}
+                suffix=" px"
+                onChange={(value) => set("gap", value)}
+              />
+              <Slider
+                label="Outer margin"
+                value={settings.margin}
+                min={0}
+                max={120}
+                suffix=" px"
+                onChange={(value) => set("margin", value)}
+              />
+              <Slider
+                label="Corner radius"
+                value={settings.radius}
+                min={0}
+                max={150}
+                suffix=" px"
+                onChange={(value) => set("radius", value)}
+              />
+
+              <div className="pcm-field">
+                <span className="pcm-label">Background</span>
+                <div className="pcm-swatches">
+                  {SWATCHES.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`Use background ${color}`}
+                      aria-pressed={settings.background === color}
+                      className={settings.background === color ? "is-on" : ""}
+                      style={{ background: color }}
+                      onClick={() => set("background", color)}
+                    />
+                  ))}
+                  <label className="pcm-picker" title="Pick a custom color">
+                    <input
+                      type="color"
+                      value={settings.background}
+                      onChange={(e) => set("background", e.target.value)}
+                      aria-label="Custom background color"
+                    />
+                    <span>{settings.background}</span>
+                  </label>
+                </div>
+              </div>
+
+              <Toggle
+                label="Transparent background"
+                hint={
+                  jpegSelected
+                    ? "JPEG cannot store transparency. Choose PNG or WebP."
+                    : "Gaps and margins become see-through"
+                }
+                checked={settings.transparent}
+                disabled={jpegSelected}
+                onChange={(value) => set("transparent", value)}
+              />
+            </section>
+
+            <section className="pcm-panel">
+              <div className="pcm-panel-head">
+                <h3>Export</h3>
+              </div>
+              <Segmented<Format>
+                label="Format"
+                value={settings.format}
+                onChange={(value) => set("format", value)}
+                options={[
+                  { value: "image/webp", label: "WebP" },
+                  { value: "image/jpeg", label: "JPEG" },
+                  { value: "image/png", label: "PNG" },
+                ]}
+              />
+              {settings.format !== "image/png" && (
+                <Slider
+                  label="Quality"
+                  value={settings.quality}
+                  min={30}
+                  max={100}
+                  suffix="%"
+                  onChange={(value) => set("quality", value)}
+                />
+              )}
+              <Slider
+                label="Width"
+                value={settings.outputWidth}
+                min={800}
+                max={4096}
+                step={16}
+                suffix=" px"
+                onChange={(value) => set("outputWidth", value)}
+              />
+              <div className="pcm-chips">
+                {WIDTH_PRESETS.map((width) => (
+                  <button
+                    key={width}
+                    type="button"
+                    aria-pressed={settings.outputWidth === width}
+                    className={settings.outputWidth === width ? "is-on" : ""}
+                    onClick={() => set("outputWidth", width)}
+                  >
+                    {width}
+                  </button>
+                ))}
+              </div>
+              <label className="pcm-field">
+                <span className="pcm-label">File name</span>
+                <input
+                  className="pcm-text"
+                  type="text"
+                  maxLength={80}
+                  value={settings.filename}
+                  onChange={(e) => set("filename", e.target.value)}
+                  placeholder="photo-collage"
+                />
+              </label>
+            </section>
+          </div>
+
+          {/* ----------------------------- preview ---------------------------- */}
+          <div className="pcm-main">
+            <section className="pcm-stage">
+              <div className="pcm-stage-head">
+                <h3>Preview</h3>
+                {canBuild && (
+                  <span>
+                    {finalWidth} x {finalHeight} px, {megapixels.toFixed(1)} MP,{" "}
+                    {labelFor(settings.format)}
+                  </span>
+                )}
+              </div>
+
+              <div
+                className={`pcm-canvas-wrap${transparentActive ? " is-checker" : ""}${canBuild ? "" : " is-empty"}`}
+              >
+                {canBuild ? (
+                  <canvas
+                    ref={canvasRef}
+                    className="pcm-canvas"
+                    role="img"
+                    aria-label="Live preview of the photo collage"
+                  />
+                ) : (
+                  <div className="pcm-empty">
+                    <strong>
+                      {loadingCount > 0
+                        ? "Opening your photos"
+                        : items.length === 0
+                          ? "No photos yet"
+                          : "Add one more photo"}
+                    </strong>
+                    <p>
+                      {loadingCount > 0
+                        ? "The preview appears as soon as two photos are ready."
+                        : `Add at least ${MIN_PHOTOS} photos and the collage appears here.`}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {wasScaledDown && canBuild && (
+                <p className="pcm-note">
+                  This layout is larger than browsers can safely export, so the
+                  file will be scaled down to {finalWidth} x {finalHeight} px.
+                  Use fewer columns or a smaller width to keep full detail.
+                </p>
+              )}
+              {failedCount > 0 && (
+                <p className="pcm-note is-warn">
+                  {failedCount} photo(s) could not be opened and are left out of
+                  the collage. Remove them to clear this notice.
+                </p>
+              )}
+
+              <div className="pcm-actions">
+                <button
+                  className="pcm-primary"
+                  type="button"
+                  disabled={!canBuild || working || loadingCount > 0}
+                  onClick={() => void download()}
+                >
+                  {busy === "download" ? "Preparing file..." : "Download collage"}
+                </button>
+                {canCopy && (
+                  <button
+                    className="pcm-secondary"
+                    type="button"
+                    disabled={!canBuild || working || loadingCount > 0}
+                    onClick={() => void copyImage()}
+                  >
+                    {busy === "copy" ? "Copying..." : "Copy image"}
+                  </button>
+                )}
+              </div>
+            </section>
+
+            <div aria-live="polite" className="pcm-live">
+              {(error || message) && (
+                <p
+                  className={`pcm-message${error ? " is-error" : ""}`}
+                  role={error ? "alert" : "status"}
+                >
+                  {error || message}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style jsx global>{`
+        .pcm {
+          --ink: #14213d;
+          --muted: #5f6b80;
+          --line: #e3e8f0;
+          --soft: #f5f7fb;
+          --accent: #e8531d;
+          --accent-strong: #c8420f;
+          --accent-wash: #fff1ea;
+          --danger: #b42318;
+          color: var(--ink);
+          display: grid;
+          gap: 22px;
+        }
+        .pcm *,
+        .pcm *::before,
+        .pcm *::after {
+          box-sizing: border-box;
+        }
+        .pcm button {
+          font: inherit;
+          cursor: pointer;
+        }
+        .pcm button:disabled {
+          cursor: not-allowed;
+          opacity: 0.5;
+        }
+        .pcm :focus-visible {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+
+        .pcm-head {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 14px 24px;
+          align-items: flex-start;
+          justify-content: space-between;
+        }
+        .pcm-head h2 {
+          margin: 0 0 6px;
+          font-size: 24px;
+          line-height: 1.2;
+          letter-spacing: -0.02em;
+        }
+        .pcm-head p {
+          margin: 0;
+          max-width: 62ch;
+          color: var(--muted);
+          font-size: 14px;
+          line-height: 1.6;
+        }
+        .pcm-badge {
+          padding: 7px 12px;
+          border-radius: 999px;
+          background: #ecfdf3;
+          color: #067647;
+          font-size: 12px;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+
+        .pcm-body {
+          display: grid;
+          gap: 20px;
+          grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+          align-items: start;
+        }
+        .pcm-side {
+          display: grid;
+          gap: 14px;
+        }
+        .pcm-main {
+          position: sticky;
+          top: 16px;
+          display: grid;
+          gap: 12px;
+          min-width: 0;
+        }
+
+        .pcm-panel {
+          padding: 16px;
+          border: 1px solid var(--line);
+          border-radius: 14px;
+          background: #fff;
+          display: grid;
+          gap: 14px;
+        }
+        .pcm-panel-head {
+          display: flex;
+          align-items: baseline;
+          justify-content: space-between;
+        }
+        .pcm-panel-head h3,
+        .pcm-stage-head h3 {
+          margin: 0;
+          font-size: 15px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+        }
+        .pcm-panel-head span,
+        .pcm-stage-head span {
+          color: var(--muted);
+          font-size: 12px;
+        }
+        .pcm-hint {
+          margin: 0;
+          color: var(--muted);
+          font-size: 12px;
+          line-height: 1.5;
+        }
+
+        .pcm-drop {
+          position: relative;
+          display: grid;
+          gap: 4px;
+          justify-items: start;
+          padding: 16px;
+          border: 1.5px dashed #cfd7e4;
+          border-radius: 12px;
+          background: var(--soft);
+          cursor: pointer;
+          transition:
+            border-color 0.15s,
+            background 0.15s;
+        }
+        .pcm-drop:hover,
+        .pcm-drop:focus-within,
+        .pcm-drop.is-over {
+          border-color: var(--accent);
+          background: var(--accent-wash);
+        }
+        .pcm-drop strong {
+          font-size: 14px;
+        }
+        .pcm-drop small {
+          color: var(--muted);
+          font-size: 12px;
+          line-height: 1.45;
+        }
+        .pcm-drop-mark {
+          display: grid;
+          place-items: center;
+          width: 30px;
+          height: 30px;
+          margin-bottom: 4px;
+          border-radius: 8px;
+          background: var(--accent);
+          color: #fff;
+          font-size: 20px;
+          line-height: 1;
+        }
+        .pcm-drop input {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          opacity: 0;
+          cursor: pointer;
+        }
+
+        .pcm-tools {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .pcm-tools button {
+          padding: 5px 10px;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          background: #fff;
+          color: var(--ink);
+          font-size: 12px;
+          font-weight: 600;
+        }
+        .pcm-tools button:hover:not(:disabled) {
+          border-color: #c5cedd;
+          background: var(--soft);
+        }
+        .pcm-tools .is-danger {
+          margin-left: auto;
+          color: var(--danger);
+        }
+
+        .pcm-thumbs {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+          gap: 8px;
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .pcm-thumbs li {
+          position: relative;
+          aspect-ratio: 1;
+          overflow: hidden;
+          border: 2px solid transparent;
+          border-radius: 10px;
+          background: var(--soft);
+          cursor: grab;
+        }
+        .pcm-thumbs li.is-dragging {
+          opacity: 0.4;
+        }
+        .pcm-thumbs li.is-target {
+          border-color: var(--accent);
+        }
+        .pcm-thumbs li.is-error {
+          border-color: #fda29b;
+        }
+        .pcm-thumbs img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .pcm-num {
+          position: absolute;
+          top: 4px;
+          left: 4px;
+          min-width: 20px;
+          padding: 1px 6px;
+          border-radius: 6px;
+          background: rgba(20, 33, 61, 0.82);
+          color: #fff;
+          font-size: 11px;
+          font-weight: 700;
+          text-align: center;
+        }
+        .pcm-state {
+          position: absolute;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          padding: 6px;
+          background: rgba(255, 255, 255, 0.78);
+          color: var(--muted);
+          font-size: 11px;
+          font-weight: 600;
+          text-align: center;
+        }
+        .pcm-state.is-error {
+          color: var(--danger);
+        }
+        .pcm-thumb-actions {
+          position: absolute;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          justify-content: space-between;
+          padding: 4px;
+          background: linear-gradient(transparent, rgba(20, 33, 61, 0.75));
+          opacity: 0;
+          transition: opacity 0.12s;
+        }
+        .pcm-thumbs li:hover .pcm-thumb-actions,
+        .pcm-thumbs li:focus-within .pcm-thumb-actions {
+          opacity: 1;
+        }
+        @media (hover: none) {
+          .pcm-thumb-actions {
+            opacity: 1;
+          }
+        }
+        .pcm-thumb-actions button {
+          width: 22px;
+          height: 22px;
+          padding: 0;
+          border: 0;
+          border-radius: 6px;
+          background: rgba(255, 255, 255, 0.92);
+          color: var(--ink);
+          font-size: 15px;
+          line-height: 1;
+        }
+
+        .pcm-field {
+          display: grid;
+          gap: 7px;
+          margin: 0;
+        }
+        .pcm-label {
+          display: flex;
+          justify-content: space-between;
+          gap: 8px;
+          color: var(--ink);
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .pcm-label b {
+          color: var(--muted);
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+        }
+        .pcm-range {
+          width: 100%;
+          margin: 0;
+          accent-color: var(--accent);
+        }
+        .pcm-text {
+          width: 100%;
+          padding: 9px 11px;
+          border: 1px solid var(--line);
+          border-radius: 9px;
+          background: #fff;
+          color: var(--ink);
+          font: inherit;
+          font-size: 14px;
+        }
+
+        .pcm-seg {
+          display: grid;
+          grid-auto-flow: column;
+          grid-auto-columns: 1fr;
+          padding: 3px;
+          border-radius: 10px;
+          background: var(--soft);
+        }
+        .pcm-seg button {
+          padding: 7px 8px;
+          border: 0;
+          border-radius: 8px;
+          background: transparent;
+          color: var(--muted);
+          font-size: 13px;
+          font-weight: 600;
+        }
+        .pcm-seg button.is-on {
+          background: #fff;
+          color: var(--ink);
+          box-shadow: 0 1px 3px rgba(20, 33, 61, 0.14);
+        }
+
+        .pcm-chips {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+        }
+        .pcm-chips button {
+          padding: 5px 10px;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          background: #fff;
+          color: var(--ink);
+          font-size: 12px;
+          font-weight: 600;
+          font-variant-numeric: tabular-nums;
+        }
+        .pcm-chips button.is-on {
+          border-color: var(--accent);
+          background: var(--accent-wash);
+          color: var(--accent-strong);
+        }
+
+        .pcm-swatches {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+        }
+        .pcm-swatches > button {
+          width: 28px;
+          height: 28px;
+          padding: 0;
+          border: 1px solid #cfd7e4;
+          border-radius: 50%;
+        }
+        .pcm-swatches > button.is-on {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+        .pcm-picker {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          margin-left: auto;
+          padding: 3px 9px 3px 3px;
+          border: 1px solid var(--line);
+          border-radius: 9px;
+          font-size: 12px;
+          font-variant-numeric: tabular-nums;
+          color: var(--muted);
+        }
+        .pcm-picker input {
+          width: 26px;
+          height: 26px;
+          padding: 0;
+          border: 0;
+          border-radius: 6px;
+          background: none;
+          cursor: pointer;
+        }
+
+        .pcm-toggle {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          font-size: 13px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        .pcm-toggle small {
+          display: block;
+          margin-top: 2px;
+          color: var(--muted);
+          font-size: 12px;
+          font-weight: 400;
+          line-height: 1.4;
+        }
+        .pcm-toggle.is-disabled {
+          cursor: not-allowed;
+          opacity: 0.55;
+        }
+        .pcm-toggle input {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          margin: 0;
+          opacity: 0;
+          cursor: inherit;
+        }
+        .pcm-toggle i {
+          position: relative;
+          flex: none;
+          width: 38px;
+          height: 22px;
+          border-radius: 999px;
+          background: #cfd7e4;
+          transition: background 0.15s;
+        }
+        .pcm-toggle i::after {
+          content: "";
+          position: absolute;
+          top: 3px;
+          left: 3px;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+          transition: transform 0.15s;
+        }
+        .pcm-toggle input:checked ~ i {
+          background: var(--accent);
+        }
+        .pcm-toggle input:checked ~ i::after {
+          transform: translateX(16px);
+        }
+        .pcm-toggle input:focus-visible ~ i {
+          outline: 2px solid var(--accent);
+          outline-offset: 2px;
+        }
+
+        .pcm-stage {
+          display: grid;
+          gap: 12px;
+          padding: 16px;
+          border: 1px solid var(--line);
+          border-radius: 18px;
+          background: #fff;
+          box-shadow: 0 10px 30px -18px rgba(20, 33, 61, 0.35);
+        }
+        .pcm-stage-head {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: baseline;
+          justify-content: space-between;
+          gap: 6px;
+        }
+        .pcm-canvas-wrap {
+          display: grid;
+          place-items: center;
+          min-height: 320px;
+          padding: 14px;
+          border-radius: 12px;
+          background: #eef1f6;
+          overflow: hidden;
+        }
+        .pcm-canvas-wrap.is-checker {
+          background-color: #fff;
+          background-image:
+            linear-gradient(45deg, #e5e9f0 25%, transparent 25%),
+            linear-gradient(-45deg, #e5e9f0 25%, transparent 25%),
+            linear-gradient(45deg, transparent 75%, #e5e9f0 75%),
+            linear-gradient(-45deg, transparent 75%, #e5e9f0 75%);
+          background-size: 16px 16px;
+          background-position:
+            0 0,
+            0 8px,
+            8px -8px,
+            -8px 0;
+        }
+        .pcm-canvas {
+          display: block;
+          width: auto;
+          height: auto;
+          max-width: 100%;
+          max-height: 72vh;
+          border-radius: 4px;
+          box-shadow: 0 6px 24px -10px rgba(20, 33, 61, 0.45);
+        }
+        .pcm-empty {
+          max-width: 34ch;
+          text-align: center;
+        }
+        .pcm-empty strong {
+          font-size: 16px;
+        }
+        .pcm-empty p {
+          margin: 6px 0 0;
+          color: var(--muted);
+          font-size: 13px;
+          line-height: 1.5;
+        }
+
+        .pcm-note {
+          margin: 0;
+          padding: 9px 12px;
+          border-radius: 9px;
+          background: var(--soft);
+          color: var(--muted);
+          font-size: 12px;
+          line-height: 1.5;
+        }
+        .pcm-note.is-warn {
+          background: #fffaeb;
+          color: #93370d;
+        }
+
+        .pcm-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .pcm-primary,
+        .pcm-secondary {
+          padding: 11px 20px;
+          border-radius: 10px;
+          font-size: 14px;
+          font-weight: 700;
+        }
+        .pcm-primary {
+          flex: 1 1 200px;
+          border: 0;
+          background: var(--accent);
+          color: #fff;
+        }
+        .pcm-primary:hover:not(:disabled) {
+          background: var(--accent-strong);
+        }
+        .pcm-secondary {
+          border: 1px solid var(--line);
+          background: #fff;
+          color: var(--ink);
+        }
+        .pcm-secondary:hover:not(:disabled) {
+          background: var(--soft);
+        }
+
+        .pcm-live {
+          min-height: 0;
+        }
+        .pcm-message {
+          margin: 0;
+          padding: 10px 14px;
+          border-radius: 10px;
+          background: #ecfdf3;
+          color: #067647;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .pcm-message.is-error {
+          background: #fef3f2;
+          color: var(--danger);
+        }
+
+        @media (max-width: 960px) {
+          .pcm-body {
+            grid-template-columns: minmax(0, 1fr);
+          }
+          .pcm-main {
+            position: static;
+            order: -1;
+          }
+          .pcm-canvas-wrap {
+            min-height: 220px;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .pcm * {
+            transition: none !important;
+          }
+        }
+      `}</style>
+    </ToolShell>
+  );
 }
