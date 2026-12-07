@@ -175,34 +175,29 @@ export default function ImageToTextOcr() {
     if (workerRef.current) workerRef.current.terminate();
     
     // We load tesseract.js directly via CDN in a worker
-    const worker = new Worker(
-      URL.createObjectURL(
-        new Blob(
-          [
-            `
-            importScripts("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
-            self.onmessage = async (e) => {
-              try {
-                const { image, lang } = e.data;
-                const worker = await Tesseract.createWorker(lang, 1, {
-                  logger: (m) => {
-                    if (m.status === "recognizing text" || m.progress) {
-                      self.postMessage({ type: "progress", status: m.status, progress: m.progress || 0 });
-                    }
-                  }
-                });
-                const ret = await worker.recognize(image);
-                await worker.terminate();
-                self.postMessage({ type: "done", text: ret.data.text });
-              } catch (err) {
-                self.postMessage({ type: "error", message: err.message || String(err) });
+    const workerCode = `
+      importScripts("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+      self.onmessage = async (e) => {
+        try {
+          const { image, lang } = e.data;
+          const worker = await Tesseract.createWorker(lang, 1, {
+            logger: (m) => {
+              if (m.status === "recognizing text" || m.progress) {
+                self.postMessage({ type: "progress", status: m.status, progress: m.progress || 0 });
               }
-            };
-            `
-          ],
-          { type: "text/javascript" }
-        )
-      )
+            }
+          });
+          const ret = await worker.recognize(image);
+          await worker.terminate();
+          self.postMessage({ type: "done", text: ret.data.text });
+        } catch (err) {
+          self.postMessage({ type: "error", message: err.message || String(err) });
+        }
+      };
+    `;
+
+    const worker = new Worker(
+      URL.createObjectURL(new Blob([workerCode], { type: "text/javascript" }))
     );
 
     workerRef.current = worker;
@@ -236,7 +231,7 @@ export default function ImageToTextOcr() {
   async function copyText() {
     try {
       await navigator.clipboard.writeText(text);
-      setStatus("Recognized text copied.");
+      setStatus("Recognized text copied to clipboard.");
     } catch {
       setError("Clipboard access is unavailable. Select and copy the result manually.");
     }
@@ -401,6 +396,7 @@ export default function ImageToTextOcr() {
             font-size: 11px;
             color: #64748b;
             margin-top: 4px;
+            margin-bottom: 10px;
           }
           @media (max-width: 700px) {
             .suite-grid { grid-template-columns: 1fr; }
@@ -485,22 +481,35 @@ export default function ImageToTextOcr() {
 
             {file && (
               <>
-                <label className="suite-field">
-                  OCR Language
-                  <select 
-                    className="tool-input" 
-                    value={language} 
-                    onChange={(e) => setLanguage(e.target.value)}
-                    disabled={busy}
-                  >
-                    <option value="eng">English</option>
-                    <option value="spa">Spanish</option>
-                    <option value="fra">French</option>
-                    <option value="deu">German</option>
-                    <option value="ita">Italian</option>
-                    <option value="por">Portuguese</option>
-                  </select>
-                </label>
+                <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+                  <label className="suite-field" style={{ flex: 1, margin: 0 }}>
+                    OCR Language
+                    <select 
+                      className="tool-input" 
+                      value={language} 
+                      onChange={(e) => setLanguage(e.target.value)}
+                      disabled={busy}
+                    >
+                      <option value="eng">English</option>
+                      <option value="spa">Spanish</option>
+                      <option value="fra">French</option>
+                      <option value="deu">German</option>
+                      <option value="ita">Italian</option>
+                      <option value="por">Portuguese</option>
+                    </select>
+                  </label>
+                  {(crop.w < 100 || crop.h < 100) && (
+                    <button
+                      type="button"
+                      className="tool-secondary-button"
+                      onClick={() => setCrop({ x: 0, y: 0, w: 100, h: 100 })}
+                      disabled={busy}
+                      style={{ alignSelf: "flex-end", height: 42 }}
+                    >
+                      Reset Crop
+                    </button>
+                  )}
+                </div>
 
                 <button
                   type="button"
