@@ -8,7 +8,27 @@ import ToolShell from "../ToolShell";
 /* -------------------------------------------------------------------------- */
 
 type Format = "image/png" | "image/jpeg" | "image/webp";
-type LayoutMode = "grid" | "featured" | "mosaic";
+type LayoutMode =
+  | "grid"
+  | "featured"
+  | "mosaic"
+  | "split"
+  | "editorial"
+  | "filmstrip"
+  | "panorama"
+  | "masonry"
+  | "columns"
+  | "spotlight"
+  | "ladder"
+  | "thirds"
+  | "diagonal"
+  | "magazine"
+  | "window"
+  | "frame"
+  | "checkerboard"
+  | "zigzag"
+  | "poster"
+  | "sidebar";
 type Fit = "cover" | "contain";
 type AspectKey = "1:1" | "4:3" | "3:2" | "16:9" | "4:5" | "3:4" | "2:3";
 
@@ -157,6 +177,266 @@ function computeLayout(ratios: number[], s: Settings): Layout {
       });
     }
     H = 2 * m + heroH;
+  } else if (s.layout === "split") {
+    const heroW = (avail - g) * 0.58;
+    const sideW = avail - g - heroW;
+    const small = n - 1;
+    const sideCols = small === 1 ? 1 : 2;
+    const cellW = sideCols === 1 ? sideW : (sideW - g) / 2;
+    const cellH = cellW / ASPECTS[s.aspect];
+    const rows = Math.ceil(small / sideCols);
+    const sideH = rows * cellH + (rows - 1) * g;
+    rects.push({ x: m, y: m, w: heroW, h: sideH });
+    for (let i = 0; i < small; i++) {
+      const row = Math.floor(i / sideCols);
+      const col = i % sideCols;
+      const inRow =
+        row === rows - 1 ? small - row * sideCols : sideCols;
+      const offset =
+        s.centerLast && inRow < sideCols
+          ? ((sideCols - inRow) * (cellW + g)) / 2
+          : 0;
+      rects.push({
+        x: m + heroW + g + offset + col * (cellW + g),
+        y: m + row * (cellH + g),
+        w: cellW,
+        h: cellH,
+      });
+    }
+    H = 2 * m + sideH;
+  } else if (s.layout === "editorial") {
+    const heroW = (avail - g) * 0.66;
+    const sideW = avail - g - heroW;
+    const topH = sideW / ASPECTS[s.aspect];
+    const lowerCount = n - 2;
+    const lowerCols = Math.min(2, lowerCount);
+    const lowerW =
+      lowerCols > 1 ? (sideW - g) / lowerCols : sideW;
+    const lowerH = lowerCount > 0 ? lowerW / ASPECTS[s.aspect] : 0;
+    const lowerRows = lowerCount > 0 ? Math.ceil(lowerCount / lowerCols) : 0;
+    const lowerHTotal =
+      lowerRows > 0 ? lowerRows * lowerH + (lowerRows - 1) * g : 0;
+    const heroH =
+      lowerCount > 0 ? topH + g + lowerHTotal : topH;
+    rects.push({ x: m, y: m, w: heroW, h: heroH });
+    if (n > 1) {
+      rects.push({ x: m + heroW + g, y: m, w: sideW, h: topH });
+    }
+    for (let i = 0; i < lowerCount; i++) {
+      const row = Math.floor(i / lowerCols);
+      const col = i % lowerCols;
+      const inRow =
+        row === lowerRows - 1 ? lowerCount - row * lowerCols : lowerCols;
+      const offset =
+        s.centerLast && inRow < lowerCols
+          ? ((lowerCols - inRow) * (lowerW + g)) / 2
+          : 0;
+      rects.push({
+        x: m + heroW + g + offset + col * (lowerW + g),
+        y: m + topH + g + row * (lowerH + g),
+        w: lowerW,
+        h: lowerH,
+      });
+    }
+    H = 2 * m + heroH;
+  } else if (s.layout === "filmstrip") {
+    const cw = (avail - (n - 1) * g) / n;
+    const ch = cw / ASPECTS[s.aspect];
+    for (let i = 0; i < n; i++) {
+      rects.push({ x: m + i * (cw + g), y: m, w: cw, h: ch });
+    }
+    H = 2 * m + ch;
+  } else if (s.layout === "panorama") {
+    const cw = avail;
+    const ch = cw / ASPECTS["16:9"];
+    for (let i = 0; i < n; i++) {
+      rects.push({ x: m, y: m + i * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + n * ch + (n - 1) * g;
+  } else if (s.layout === "masonry") {
+    const c = n < 4 ? 2 : Math.min(3, s.columns);
+    const cw = (avail - (c - 1) * g) / c;
+    const columnHeights = Array(c).fill(m) as number[];
+    for (let i = 0; i < n; i++) {
+      const col = columnHeights.indexOf(Math.min(...columnHeights));
+      const ch = cw / ratios[i];
+      rects.push({
+        x: m + col * (cw + g),
+        y: columnHeights[col],
+        w: cw,
+        h: ch,
+      });
+      columnHeights[col] += ch + g;
+    }
+    H = Math.max(...columnHeights) - g + m;
+  } else if (s.layout === "columns") {
+    const c = Math.max(1, Math.min(s.columns, n));
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw / ASPECTS["3:4"];
+    const rows = Math.ceil(n / c);
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / c);
+      const col = i % c;
+      rects.push({ x: m + col * (cw + g), y: m + row * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + rows * ch + (rows - 1) * g;
+  } else if (s.layout === "spotlight") {
+    const heroW = (avail - g) * 0.52;
+    const sideW = avail - g - heroW;
+    const small = n - 1;
+    const sideCols = small > 2 ? 2 : 1;
+    const cw = sideCols === 2 ? (sideW - g) / 2 : sideW;
+    const ch = cw / ASPECTS[s.aspect];
+    const rows = Math.ceil(small / sideCols);
+    rects.push({ x: m, y: m, w: heroW, h: rows * ch + (rows - 1) * g });
+    for (let i = 0; i < small; i++) {
+      rects.push({
+        x: m + heroW + g + (i % sideCols) * (cw + g),
+        y: m + Math.floor(i / sideCols) * (ch + g),
+        w: cw,
+        h: ch,
+      });
+    }
+    H = 2 * m + rows * ch + (rows - 1) * g;
+  } else if (s.layout === "ladder") {
+    const stepCount = Math.min(3, n);
+    const cw = (avail - (stepCount - 1) * g) / stepCount;
+    const ch = cw / ASPECTS[s.aspect];
+    for (let i = 0; i < n; i++) {
+      const col = i % stepCount;
+      const row = Math.floor(i / stepCount);
+      rects.push({
+        x: m + col * (cw + g) + (row % 2) * ((cw + g) * 0.18),
+        y: m + row * (ch + g) * 0.72,
+        w: cw,
+        h: ch,
+      });
+    }
+    const rows = Math.ceil(n / stepCount);
+    H = 2 * m + rows * ch * 0.72 + (rows - 1) * g;
+  } else if (s.layout === "thirds") {
+    const c = 3;
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw / ASPECTS[s.aspect];
+    for (let i = 0; i < n; i++) {
+      rects.push({ x: m + (i % c) * (cw + g), y: m + Math.floor(i / c) * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + Math.ceil(n / c) * ch + (Math.ceil(n / c) - 1) * g;
+  } else if (s.layout === "diagonal") {
+    const c = Math.min(3, n);
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw / ASPECTS[s.aspect];
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / c);
+      const col = i % c;
+      rects.push({ x: m + col * (cw + g), y: m + row * (ch + g) + col * ch * 0.12, w: cw, h: ch });
+    }
+    H = 2 * m + Math.ceil(n / c) * ch + (Math.ceil(n / c) - 1) * g + ch * 0.24;
+  } else if (s.layout === "magazine") {
+    const heroW = (avail - g) * 0.68;
+    const sideW = avail - g - heroW;
+    const ch = sideW / ASPECTS["4:3"];
+    const heroH = ch * 2 + g;
+    rects.push({ x: m, y: m, w: heroW, h: heroH });
+    for (let i = 1; i < n; i++) {
+      const row = i - 1;
+      rects.push({ x: m + heroW + g, y: m + row * (ch + g), w: sideW, h: ch });
+    }
+    const stackH = n > 1 ? (n - 1) * ch + (n - 2) * g : 0;
+    H = 2 * m + Math.max(heroH, stackH);
+  } else if (s.layout === "window") {
+    const c = Math.min(2, n);
+    const cw = (avail - g) / c;
+    const rows = Math.ceil(n / c);
+    const ch = cw / ASPECTS["4:3"];
+    for (let i = 0; i < n; i++) {
+      rects.push({ x: m + (i % c) * (cw + g), y: m + Math.floor(i / c) * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + rows * ch + (rows - 1) * g;
+  } else if (s.layout === "frame") {
+    const centerW = (avail - 2 * g) * 0.5;
+    const centerH = centerW / ASPECTS[s.aspect];
+    rects.push({ x: m + (avail - centerW) / 2, y: m + (centerH * 0.12), w: centerW, h: centerH });
+    const sideH = centerH * 0.42;
+    const sideW = (avail - centerW - 2 * g) / 2;
+    rects.push({ x: m, y: m, w: sideW, h: sideH });
+    rects.push({ x: m + avail - sideW, y: m, w: sideW, h: sideH });
+    rects.push({ x: m, y: m + centerH - sideH + g, w: sideW, h: sideH });
+    rects.push({ x: m + avail - sideW, y: m + centerH - sideH + g, w: sideW, h: sideH });
+    for (let i = 5; i < n; i++) {
+      const col = (i - 5) % 3;
+      const row = Math.floor((i - 5) / 3);
+      const extraH = centerH * 0.4;
+      rects.push({
+        x: m + col * ((avail - 2 * g) / 3 + g),
+        y: m + centerH + g * 2 + row * (extraH + g),
+        w: (avail - 2 * g) / 3,
+        h: extraH,
+      });
+    }
+    const extraRows = Math.max(0, Math.ceil((n - 5) / 3));
+    H =
+      2 * m +
+      centerH +
+      g * 2 +
+      (extraRows > 0
+        ? extraRows * centerH * 0.4 + (extraRows - 1) * g
+        : 0);
+  } else if (s.layout === "checkerboard") {
+    const c = Math.max(2, Math.min(s.columns, n));
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw;
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / c);
+      const col = i % c;
+      rects.push({ x: m + col * (cw + g), y: m + row * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + Math.ceil(n / c) * ch + (Math.ceil(n / c) - 1) * g;
+  } else if (s.layout === "zigzag") {
+    const c = Math.min(3, n);
+    const cw = (avail - (c - 1) * g) / c;
+    const ch = cw / ASPECTS[s.aspect];
+    for (let i = 0; i < n; i++) {
+      const row = Math.floor(i / c);
+      const col = i % c;
+      const reverseCol = row % 2 === 1 ? c - 1 - col : col;
+      rects.push({ x: m + reverseCol * (cw + g), y: m + row * (ch + g), w: cw, h: ch });
+    }
+    H = 2 * m + Math.ceil(n / c) * ch + (Math.ceil(n / c) - 1) * g;
+  } else if (s.layout === "poster") {
+    rects.push({ x: m, y: m, w: avail, h: avail / ASPECTS["3:4"] });
+    const heroH = avail / ASPECTS["3:4"];
+    const thumbsPerRow = Math.min(n - 1, 3);
+    const thumbW =
+      thumbsPerRow > 0
+        ? (avail - (thumbsPerRow - 1) * g) / thumbsPerRow
+        : avail;
+    const thumbH = thumbW / ASPECTS["1:1"];
+    for (let i = 1; i < n; i++) {
+      const col = (i - 1) % 3;
+      const row = Math.floor((i - 1) / 3);
+      rects.push({ x: m + col * (thumbW + g), y: m + heroH + g + row * (thumbH + g), w: thumbW, h: thumbH });
+    }
+    const extraRows = Math.max(0, n - 1);
+    H =
+      2 * m +
+      heroH +
+      (extraRows > 0
+        ? g + Math.ceil(extraRows / 3) * thumbH + (Math.ceil(extraRows / 3) - 1) * g
+        : 0);
+  } else if (s.layout === "sidebar") {
+    const sideW = (avail - g) * 0.28;
+    const mainW = avail - g - sideW;
+    const mainH = mainW / ASPECTS[s.aspect];
+    const sideH = sideW / ASPECTS[s.aspect];
+    rects.push({ x: m, y: m, w: sideW, h: sideH * 0.55 });
+    rects.push({ x: m + sideW + g, y: m, w: mainW, h: mainH });
+    for (let i = 2; i < n; i++) {
+      rects.push({ x: m, y: m + ((i - 1) * (sideH + g)), w: sideW, h: sideH });
+    }
+    const sideStackH =
+      n > 1 ? (n - 1) * sideH + (n - 2) * g : sideH * 0.55;
+    H = 2 * m + Math.max(mainH, sideStackH);
   } else {
     // Mosaic: justified rows that keep every photo's natural proportions.
     const target = Math.max(40, (avail * s.rowHeight) / 100);
@@ -398,7 +678,7 @@ function Segmented<T extends string>(props: {
   return (
     <div className="pcm-field" role="group" aria-label={props.label}>
       <span className="pcm-label">{props.label}</span>
-      <div className="pcm-seg">
+      <div className={`pcm-seg${props.options.length > 5 ? " is-many" : ""}`}>
         {props.options.map((option) => (
           <button
             key={option.value}
@@ -810,6 +1090,12 @@ export default function PhotoCollageMaker() {
   const isGrid = settings.layout === "grid";
   const isFeatured = settings.layout === "featured";
   const isMosaic = settings.layout === "mosaic";
+  const isSplit = settings.layout === "split";
+  const isEditorial = settings.layout === "editorial";
+  const isFilmstrip = settings.layout === "filmstrip";
+  const isPanorama = settings.layout === "panorama";
+  const isMasonry = settings.layout === "masonry";
+  const isColumns = settings.layout === "columns";
   const working = busy !== "";
 
   return (
@@ -990,15 +1276,49 @@ export default function PhotoCollageMaker() {
                   { value: "grid", label: "Grid" },
                   { value: "featured", label: "Featured" },
                   { value: "mosaic", label: "Mosaic" },
+                  { value: "split", label: "Split" },
+                  { value: "editorial", label: "Editorial" },
+                  { value: "filmstrip", label: "Filmstrip" },
+                  { value: "panorama", label: "Panorama" },
+                  { value: "masonry", label: "Masonry" },
+                  { value: "columns", label: "Columns" },
+                  { value: "spotlight", label: "Spotlight" },
+                  { value: "ladder", label: "Ladder" },
+                  { value: "thirds", label: "Thirds" },
+                  { value: "diagonal", label: "Diagonal" },
+                  { value: "magazine", label: "Magazine" },
+                  { value: "window", label: "Window" },
+                  { value: "frame", label: "Frame" },
+                  { value: "checkerboard", label: "Checkerboard" },
+                  { value: "zigzag", label: "Zigzag" },
+                  { value: "poster", label: "Poster" },
+                  { value: "sidebar", label: "Sidebar" },
                 ]}
               />
               <p className="pcm-hint">
                 {isGrid && "Equal cells in rows and columns."}
                 {isFeatured && "The first photo is large, the rest sit beside it in pairs."}
                 {isMosaic && "Rows keep each photo's natural shape with no cropping."}
+                {isSplit && "A large main photo beside a compact two-column section."}
+                {isEditorial && "An oversized lead photo with a balanced editorial grid."}
+                {isFilmstrip && "Every photo is shown in one even horizontal row."}
+                {isPanorama && "Wide 16:9 panels stacked from top to bottom."}
+                {isMasonry && "Photos are balanced into columns using their natural proportions."}
+                {settings.layout === "columns" && "A clean portrait-column arrangement."}
+                {settings.layout === "spotlight" && "A strong lead photo with smaller supporting photos."}
+                {settings.layout === "ladder" && "Photos stagger downward in a stepped pattern."}
+                {settings.layout === "thirds" && "A balanced three-column composition."}
+                {settings.layout === "diagonal" && "Rows gently descend across the collage."}
+                {settings.layout === "magazine" && "A large lead image with a narrow side stack."}
+                {settings.layout === "window" && "Two equal panes with stacked rows."}
+                {settings.layout === "frame" && "A centered image surrounded by supporting photos."}
+                {settings.layout === "checkerboard" && "Even square cells arranged in a crisp grid."}
+                {settings.layout === "zigzag" && "Alternating rows reverse their photo direction."}
+                {settings.layout === "poster" && "One dominant poster image above smaller thumbnails."}
+                {settings.layout === "sidebar" && "A slim sidebar alongside one main photo."}
               </p>
 
-              {isGrid && (
+              {(isGrid || isMasonry || isColumns) && (
                 <Slider
                   label="Columns"
                   value={settings.columns}
@@ -1595,6 +1915,10 @@ export default function PhotoCollageMaker() {
           padding: 3px;
           border-radius: 10px;
           background: var(--soft);
+        }
+        .pcm-seg.is-many {
+          grid-auto-flow: row;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
         }
         .pcm-seg button {
           padding: 7px 8px;
