@@ -148,6 +148,9 @@ const standaloneTools = [
   "/tools/xml-to-json-converter",
   "/tools/csv-to-json-converter",
   "/tools/html-entity-decoder",
+  "/tools/css-gradient-generator",
+  "/tools/cron-expression-builder",
+  "/tools/placeholder-image-generator",
 
   // Creators
   "/tools/photo-to-coloring-page-converter",

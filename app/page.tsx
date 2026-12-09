@@ -12,7 +12,6 @@ type Tool = {
   title: string;
   category: string;
   href: string;
-  newlyAdded?: boolean;
 };
 
 const allTools: Tool[] = [
@@ -38,43 +37,36 @@ const allTools: Tool[] = [
     title: "Age Calculator",
     category: "Everyday Tools",
     href: "/tools/age-calculator",
-    newlyAdded: true,
   },
   {
     title: "Dice Roller",
     category: "Everyday Tools",
     href: "/tools/dice-roller",
-    newlyAdded: true,
   },
   {
     title: "Random Decision Maker",
     category: "Everyday Tools",
     href: "/tools/random-decision-maker",
-    newlyAdded: true,
   },
   {
     title: "Coin Flip",
     category: "Everyday Tools",
     href: "/tools/coin-flip",
-    newlyAdded: true,
   },
   {
     title: "Random Team Generator",
     category: "Everyday Tools",
     href: "/tools/random-team-generator",
-    newlyAdded: true,
   },
   {
     title: "Online Alarm Clock",
     category: "Everyday Tools",
     href: "/tools/online-alarm-clock",
-    newlyAdded: true,
   },
   {
     title: "New Year Countdown",
     category: "Everyday Tools",
     href: "/tools/new-year-countdown",
-    newlyAdded: true,
   },
 
   // Converters & Calculators
@@ -82,25 +74,21 @@ const allTools: Tool[] = [
     title: "Currency Converter",
     category: "Converters & Calculators",
     href: "/tools/currency-converter",
-    newlyAdded: true,
   },
   {
     title: "Unit Converter",
     category: "Converters & Calculators",
     href: "/tools/unit-converter",
-    newlyAdded: true,
   },
   {
     title: "Roman Numerals Converter",
     category: "Converters & Calculators",
     href: "/tools/roman-numerals-converter",
-    newlyAdded: true,
   },
   {
     title: "Number to Words Converter",
     category: "Converters & Calculators",
     href: "/tools/number-to-words-converter",
-    newlyAdded: true,
   },
 
   // AI & Image Tools
@@ -133,91 +121,76 @@ const allTools: Tool[] = [
     title: "Image Resizer",
     category: "AI & Image Tools",
     href: "/tools/image-resizer",
-    newlyAdded: true,
   },
   {
     title: "Image Compressor",
     category: "AI & Image Tools",
     href: "/tools/image-compressor",
-    newlyAdded: true,
   },
   {
     title: "Image Cropper",
     category: "AI & Image Tools",
     href: "/tools/image-cropper",
-    newlyAdded: true,
   },
   {
     title: "Passport Photo Maker",
     category: "AI & Image Tools",
     href: "/tools/passport-photo-maker",
-    newlyAdded: true,
   },
   {
     title: "Image Color Picker",
     category: "AI & Image Tools",
     href: "/tools/image-color-picker",
-    newlyAdded: true,
   },
   {
     title: "Image to Base64",
     category: "AI & Image Tools",
     href: "/tools/image-to-base64",
-    newlyAdded: true,
   },
   {
     title: "Image Converter",
     category: "AI & Image Tools",
     href: "/tools/image-converter",
-    newlyAdded: true,
   },
   {
     title: "Photo Editor",
     category: "AI & Image Tools",
     href: "/tools/photo-editor",
-    newlyAdded: true,
   },
   {
     title: "Image Rotator",
     category: "AI & Image Tools",
     href: "/tools/image-rotator",
-    newlyAdded: true,
   },
   {
     title: "Watermark Image",
     category: "AI & Image Tools",
     href: "/tools/watermark-image",
-    newlyAdded: true,
   },
   {
     title: "GIF Compressor",
     category: "AI & Image Tools",
     href: "/tools/gif-compressor",
-    newlyAdded: true,
   },
   {
     title: "Photo Collage Maker",
     category: "AI & Image Tools",
     href: "/tools/photo-collage-maker",
-    newlyAdded: true,
   },
   {
     title: "Background Remover",
     category: "AI & Image Tools",
     href: "/tools/background-remover",
-    newlyAdded: true,
   },
   {
     title: "Image to Text OCR",
     category: "AI & Image Tools",
     href: "/tools/image-to-text-ocr",
-    newlyAdded: true,
   },
   {
     title: "Image Upscaler",
     category: "AI & Image Tools",
     href: "/tools/image-upscaler",
-    newlyAdded: true,
   },
 
   // Media Tools
@@ -225,25 +198,21 @@ const allTools: Tool[] = [
     title: "Screen Recorder",
     category: "Media Tools",
     href: "/tools/screen-recorder",
-    newlyAdded: true,
   },
   {
     title: "MP4 to MP3 Converter",
     category: "Media Tools",
     href: "/tools/mp4-to-mp3-converter",
-    newlyAdded: true,
   },
   {
     title: "Video Compressor",
     category: "Media Tools",
     href: "/tools/video-compressor",
-    newlyAdded: true,
   },
   {
     title: "MP3 Cutter",
     category: "Media Tools",
     href: "/tools/mp3-cutter",
-    newlyAdded: true,
   },
 
   // Text & Writing
@@ -266,61 +235,51 @@ const allTools: Tool[] = [
     title: "Lorem Ipsum Generator",
     category: "Text & Writing",
     href: "/tools/lorem-ipsum-generator",
-    newlyAdded: true,
   },
   {
     title: "Random Name Generator",
     category: "Text & Writing",
     href: "/tools/random-name-generator",
-    newlyAdded: true,
   },
   {
     title: "Markdown to HTML",
     category: "Text & Writing",
     href: "/tools/markdown-to-html",
-    newlyAdded: true,
   },
   {
     title: "Remove Duplicate Lines",
     category: "Text & Writing",
     href: "/tools/remove-duplicate-lines",
-    newlyAdded: true,
   },
   {
     title: "Random Quote Generator",
     category: "Text & Writing",
     href: "/tools/random-quote-generator",
-    newlyAdded: true,
   },
   {
     title: "Case Converter",
     category: "Text & Writing",
     href: "/tools/case-converter",
-    newlyAdded: true,
   },
   {
     title: "Morse Code Translator",
     category: "Text & Writing",
     href: "/tools/morse-code-translator",
-    newlyAdded: true,
   },
   {
     title: "Text to Speech",
     category: "Text & Writing",
     href: "/tools/text-to-speech",
-    newlyAdded: true,
   },
   {
     title: "Online Notepad",
     category: "Text & Writing",
     href: "/tools/online-notepad",
-    newlyAdded: true,
   },
   {
     title: "YouTube Tags Generator",
     category: "Text & Writing",
     href: "/tools/youtube-tags-generator",
-    newlyAdded: true,
   },
 
   // Brain Games
@@ -580,103 +539,101 @@ const allTools: Tool[] = [
     title: "JSON Formatter",
     category: "Developer Tools",
     href: "/tools/json-formatter",
-    newlyAdded: true,
   },
   {
     title: "Regex Tester",
     category: "Developer Tools",
     href: "/tools/regex-tester",
-    newlyAdded: true,
   },
   {
     title: "XML Formatter",
     category: "Developer Tools",
     href: "/tools/xml-formatter",
-    newlyAdded: true,
   },
   {
     title: "Base64 Decoder",
     category: "Developer Tools",
     href: "/tools/base64-decoder",
-    newlyAdded: true,
   },
   {
     title: "Base64 Encoder",
     category: "Developer Tools",
     href: "/tools/base64-encoder",
-    newlyAdded: true,
   },
   {
     title: "UUID Generator",
     category: "Developer Tools",
     href: "/tools/uuid-generator",
-    newlyAdded: true,
   },
   {
     title: "JSON Validator",
     category: "Developer Tools",
     href: "/tools/json-validator",
-    newlyAdded: true,
   },
   {
     title: "URL Encoder/Decoder",
     category: "Developer Tools",
     href: "/tools/url-encoder-decoder",
-    newlyAdded: true,
   },
   {
     title: "YAML to JSON",
     category: "Developer Tools",
     href: "/tools/yaml-to-json",
-    newlyAdded: true,
   },
   {
     title: "SQL Formatter",
     category: "Developer Tools",
     href: "/tools/sql-formatter",
-    newlyAdded: true,
   },
   {
     title: "CSS Minifier",
     category: "Developer Tools",
     href: "/tools/css-minifier",
-    newlyAdded: true,
   },
   {
     title: "HTML Formatter",
     category: "Developer Tools",
     href: "/tools/html-formatter",
-    newlyAdded: true,
   },
   {
     title: "JSON to CSV",
     category: "Developer Tools",
     href: "/tools/json-to-csv",
-    newlyAdded: true,
   },
   {
     title: "Text to Binary Converter",
     category: "Developer Tools",
     href: "/tools/text-to-binary-converter",
-    newlyAdded: true,
   },
   {
     title: "XML to JSON Converter",
     category: "Developer Tools",
     href: "/tools/xml-to-json-converter",
-    newlyAdded: true,
   },
   {
     title: "CSV to JSON Converter",
     category: "Developer Tools",
     href: "/tools/csv-to-json-converter",
-    newlyAdded: true,
   },
   {
     title: "HTML Entity Decoder",
     category: "Developer Tools",
     href: "/tools/html-entity-decoder",
-    newlyAdded: true,
+  },
+  {
+    title: "CCS Gradient Generator",
+    category: "Developer Tools",
+    href: "/tools/css-gradient-generator",
+  },
+  {
+    title: "Corn Expression Builder",
+    category: "Developer Tools",
+    href: "/tools/cron-expression-builder",
+  },
+  {
+    title: "Placeholder Image Generator",
+    category: "Developer Tools",
+    href: "/tools/placeholder-image-generator",
   },
 
   // Creators
@@ -694,7 +651,6 @@ const allTools: Tool[] = [
     title: "ASCII Art Generator",
     category: "Creators",
     href: "/tools/ascii-art-generator",
-    newlyAdded: true,
   },
   {
     title: "Fake Chat Generator",
@@ -900,7 +856,6 @@ export default function Home() {
                 >
                   <div className="tool-card-top">
                     <span className="tool-category">{tool.category}</span>
-                    {tool.newlyAdded && <span className="tool-new">New</span>}
                     <span className="tool-arrow">↗</span>
                   </div>
 
