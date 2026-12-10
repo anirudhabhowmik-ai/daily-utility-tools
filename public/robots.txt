@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
 
+Allow: /ads.txt
+
 Sitemap: https://www.toolsab.com/sitemap.xml
