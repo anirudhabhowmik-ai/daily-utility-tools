@@ -21,15 +21,42 @@ const allTools: Tool[] = [
     category: "Astronomy & Night Sky",
     href: "/tools/star-counter",
   },
+
+  // Device Tests
   {
-    title: "Country Time Finder",
-    category: "Astronomy & Night Sky",
-    href: "/tools/country-time-finder",
+    title: "Keyboard Tester",
+    category: "Device Tests",
+    href: "/tools/keyboard-tester",
   },
   {
-    title: "Date & Time Converter",
-    category: "Astronomy & Night Sky",
-    href: "/tools/date-time-converter",
+    title: "Mouse Tester",
+    category: "Device Tests",
+    href: "/tools/mouse-tester",
+  },
+  {
+    title: "Webcam Test",
+    category: "Device Tests",
+    href: "/tools/webcam-test",
+  },
+  {
+    title: "Microphone Test",
+    category: "Device Tests",
+    href: "/tools/microphone-test",
+  },
+  {
+    title: "Speaker Test",
+    category: "Device Tests",
+    href: "/tools/speaker-test",
+  },
+  {
+    title: "Dead Pixel Test",
+    category: "Device Tests",
+    href: "/tools/dead-pixel-test",
+  },
+  {
+    title: "CPS Test",
+    category: "Device Tests",
+    href: "/tools/cps-test",
   },
 
   // Everyday Tools
@@ -57,6 +84,26 @@ const allTools: Tool[] = [
     title: "Random Team Generator",
     category: "Everyday Tools",
     href: "/tools/random-team-generator",
+  },
+  {
+    title: "Random Number Generator",
+    category: "Everyday Tools",
+    href: "/tools/random-number-generator",
+  },
+  {
+    title: "Random Name Generator",
+    category: "Everyday Tools",
+    href: "/tools/random-name-generator",
+  },
+  {
+    title: "Username Generator",
+    category: "Everyday Tools",
+    href: "/tools/username-generator",
+  },
+  {
+    title: "Custom Lottery Builder",
+    category: "Everyday Tools",
+    href: "/tools/custom-lottery-builder",
   },
   {
     title: "Online Alarm Clock",
@@ -90,6 +137,26 @@ const allTools: Tool[] = [
     category: "Converters & Calculators",
     href: "/tools/number-to-words-converter",
   },
+  {
+    title: "Country Time Finder",
+    category: "Converters & Calculators",
+    href: "/tools/country-time-finder",
+  },
+  {
+    title: "Date & Time Converter",
+    category: "Converters & Calculators",
+    href: "/tools/date-time-converter",
+  },
+  {
+    title: "GST Calculator",
+    category: "Converters & Calculators",
+    href: "/tools/gst-calculator",
+  },
+  {
+    title: "SIP Calculator",
+    category: "Converters & Calculators",
+    href: "/tools/sip-calculator",
+  },
 
   // AI & Image Tools
   {
@@ -113,7 +180,7 @@ const allTools: Tool[] = [
     href: "/tools/photo-to-gif",
   },
   {
-    title: "heic to JPG, PNG & WEBP Converter",
+    title: "HEIC to JPG, PNG & WebP Converter",
     category: "AI & Image Tools",
     href: "/tools/heic-to-jpg-png-webp-converter",
   },
@@ -200,6 +267,11 @@ const allTools: Tool[] = [
     href: "/tools/screen-recorder",
   },
   {
+    title: "Voice Recorder",
+    category: "Media Tools",
+    href: "/tools/voice-recorder",
+  },
+  {
     title: "MP4 to MP3 Converter",
     category: "Media Tools",
     href: "/tools/mp4-to-mp3-converter",
@@ -227,24 +299,9 @@ const allTools: Tool[] = [
     href: "/tools/word-character-counter",
   },
   {
-    title: "Random Number Generator",
-    category: "Text & Writing",
-    href: "/tools/random-number-generator",
-  },
-  {
     title: "Lorem Ipsum Generator",
     category: "Text & Writing",
     href: "/tools/lorem-ipsum-generator",
-  },
-  {
-    title: "Random Name Generator",
-    category: "Text & Writing",
-    href: "/tools/random-name-generator",
-  },
-  {
-    title: "Markdown to HTML",
-    category: "Text & Writing",
-    href: "/tools/markdown-to-html",
   },
   {
     title: "Remove Duplicate Lines",
@@ -275,11 +332,6 @@ const allTools: Tool[] = [
     title: "Online Notepad",
     category: "Text & Writing",
     href: "/tools/online-notepad",
-  },
-  {
-    title: "YouTube Tags Generator",
-    category: "Text & Writing",
-    href: "/tools/youtube-tags-generator",
   },
 
   // Brain Games
@@ -331,7 +383,7 @@ const allTools: Tool[] = [
 
   // Stress Relief Games
   {
-    title: "Stress Relief Punch Games",
+    title: "Stress Relief Punch Game",
     category: "Stress Relief Games",
     href: "/tools/stress-relief-punch-game",
   },
@@ -408,6 +460,11 @@ const allTools: Tool[] = [
     href: "/tools/printable-notebook-generator",
   },
   {
+    title: "Calligraphy Practice Sheet Generator",
+    category: "Student Productivity",
+    href: "/tools/calligraphy-practice-sheet-generator",
+  },
+  {
     title: "Essay Outline Builder",
     category: "Student Productivity",
     href: "/tools/essay-outline-builder",
@@ -443,33 +500,16 @@ const allTools: Tool[] = [
     href: "/tools/study-group-session-planner",
   },
 
-  // Digital Planning
-  {
-    title: "Digital Stamp Generator",
-    category: "Digital Planning",
-    href: "/tools/stamp-generator",
-  },
-  {
-    title: "Calligraphy Practice Sheet Generator",
-    category: "Digital Planning",
-    href: "/tools/calligraphy-practice-sheet-generator",
-  },
-  {
-    title: "Custom Lottery Builder",
-    category: "Digital Planning",
-    href: "/tools/custom-lottery-builder",
-  },
-  {
-    title: "Greeting Card Generator",
-    category: "Digital Planning",
-    href: "/tools/greeting-card-generator",
-  },
-
   // Home Improvement
   {
     title: "Board & Batten Calculator",
     category: "Home Improvement",
     href: "/tools/board-and-batten",
+  },
+  {
+    title: "Board Feet Calculator",
+    category: "Home Improvement",
+    href: "/tools/board-feet-calculator",
   },
   {
     title: "French Drain Gravel Calculator",
@@ -512,11 +552,6 @@ const allTools: Tool[] = [
     title: "Local-Only Password Generator",
     category: "Privacy Tools",
     href: "/tools/local-only-password-generator",
-  },
-  {
-    title: "Username Generator",
-    category: "Privacy Tools",
-    href: "/tools/username-generator",
   },
 
   // Developer Tools
@@ -596,6 +631,11 @@ const allTools: Tool[] = [
     href: "/tools/html-formatter",
   },
   {
+    title: "Markdown to HTML",
+    category: "Developer Tools",
+    href: "/tools/markdown-to-html",
+  },
+  {
     title: "JSON to CSV",
     category: "Developer Tools",
     href: "/tools/json-to-csv",
@@ -621,12 +661,12 @@ const allTools: Tool[] = [
     href: "/tools/html-entity-decoder",
   },
   {
-    title: "CCS Gradient Generator",
+    title: "CSS Gradient Generator",
     category: "Developer Tools",
     href: "/tools/css-gradient-generator",
   },
   {
-    title: "Corn Expression Builder",
+    title: "Cron Expression Builder",
     category: "Developer Tools",
     href: "/tools/cron-expression-builder",
   },
@@ -657,12 +697,27 @@ const allTools: Tool[] = [
     category: "Creators",
     href: "/tools/fake-chat-generator",
   },
+  {
+    title: "Greeting Card Generator",
+    category: "Creators",
+    href: "/tools/greeting-card-generator",
+  },
+  {
+    title: "YouTube Tags Generator",
+    category: "Creators",
+    href: "/tools/youtube-tags-generator",
+  },
 
   // Business
   {
     title: "Freelancer Scope Guard",
     category: "Business",
     href: "/tools/freelancer-scope-guard",
+  },
+  {
+    title: "Digital Stamp Generator",
+    category: "Business",
+    href: "/tools/stamp-generator",
   },
   {
     title: "Barcode Generator",
@@ -675,7 +730,7 @@ const allTools: Tool[] = [
     href: "/tools/qr-code-generator",
   },
   {
-    title: "wifi QR Code Generator",
+    title: "WiFi QR Code Generator",
     category: "Business",
     href: "/tools/wifi-qr-code-generator",
   },
@@ -703,13 +758,6 @@ const allTools: Tool[] = [
     title: "Barcode Scanner",
     category: "Business",
     href: "/tools/barcode-scanner",
-  },
-
-  // Woodworking
-  {
-    title: "Board Feet Calculator",
-    category: "Woodworking",
-    href: "/tools/board-feet-calculator",
   },
 
   // Pets

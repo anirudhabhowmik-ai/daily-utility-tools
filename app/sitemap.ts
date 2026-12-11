@@ -9,8 +9,15 @@ const mainPages = ["/", "/about", "/contact", "/privacy-policy"];
 const standaloneTools = [
   // Astronomy & Night Sky
   "/tools/star-counter",
-  "/tools/country-time-finder",
-  "/tools/date-time-converter",
+
+  // Device Tests
+  "/tools/keyboard-tester",
+  "/tools/mouse-tester",
+  "/tools/webcam-test",
+  "/tools/microphone-test",
+  "/tools/speaker-test",
+  "/tools/dead-pixel-test",
+  "/tools/cps-test",
 
   // Everyday Tools
   "/tools/age-calculator",
@@ -18,6 +25,10 @@ const standaloneTools = [
   "/tools/random-decision-maker",
   "/tools/coin-flip",
   "/tools/random-team-generator",
+  "/tools/random-number-generator",
+  "/tools/random-name-generator",
+  "/tools/username-generator",
+  "/tools/custom-lottery-builder",
   "/tools/online-alarm-clock",
   "/tools/new-year-countdown",
 
@@ -26,6 +37,10 @@ const standaloneTools = [
   "/tools/unit-converter",
   "/tools/roman-numerals-converter",
   "/tools/number-to-words-converter",
+  "/tools/country-time-finder",
+  "/tools/date-time-converter",
+  "/tools/gst-calculator",
+  "/tools/sip-calculator",
 
   // AI & Image Tools
   "/tools/ai-old-photo-restorer",
@@ -51,6 +66,7 @@ const standaloneTools = [
 
   // Media Tools
   "/tools/screen-recorder",
+  "/tools/voice-recorder",
   "/tools/mp4-to-mp3-converter",
   "/tools/video-compressor",
   "/tools/mp3-cutter",
@@ -58,17 +74,13 @@ const standaloneTools = [
   // Text & Writing
   "/tools/fancy-text-generator",
   "/tools/word-character-counter",
-  "/tools/random-number-generator",
   "/tools/lorem-ipsum-generator",
-  "/tools/random-name-generator",
-  "/tools/markdown-to-html",
   "/tools/remove-duplicate-lines",
   "/tools/random-quote-generator",
   "/tools/case-converter",
   "/tools/morse-code-translator",
   "/tools/text-to-speech",
   "/tools/online-notepad",
-  "/tools/youtube-tags-generator",
 
   // Brain Games
   "/tools/reaction-speed-test",
@@ -99,6 +111,7 @@ const standaloneTools = [
   "/tools/cornell-notes-generator",
   "/tools/mind-map-maker",
   "/tools/printable-notebook-generator",
+  "/tools/calligraphy-practice-sheet-generator",
   "/tools/essay-outline-builder",
   "/tools/reading-progress-tracker",
   "/tools/random-study-topic-picker",
@@ -107,14 +120,9 @@ const standaloneTools = [
   "/tools/distraction-log-tracker",
   "/tools/study-group-session-planner",
 
-  // Digital Planning
-  "/tools/stamp-generator",
-  "/tools/calligraphy-practice-sheet-generator",
-  "/tools/custom-lottery-builder",
-  "/tools/greeting-card-generator",
-
   // Home Improvement
   "/tools/board-and-batten",
+  "/tools/board-feet-calculator",
   "/tools/french-drain-gravel-calculator",
   "/tools/epoxy-floor-coating-calculator",
   "/tools/stair-carpet-calculator",
@@ -125,7 +133,6 @@ const standaloneTools = [
   // Privacy Tools
   "/tools/offline-image-redactor",
   "/tools/local-only-password-generator",
-  "/tools/username-generator",
 
   // Developer Tools
   "/tools/jwt-decoder",
@@ -143,6 +150,7 @@ const standaloneTools = [
   "/tools/sql-formatter",
   "/tools/css-minifier",
   "/tools/html-formatter",
+  "/tools/markdown-to-html",
   "/tools/json-to-csv",
   "/tools/text-to-binary-converter",
   "/tools/xml-to-json-converter",
@@ -157,9 +165,12 @@ const standaloneTools = [
   "/tools/photo-to-pixel-art-converter",
   "/tools/ascii-art-generator",
   "/tools/fake-chat-generator",
+  "/tools/greeting-card-generator",
+  "/tools/youtube-tags-generator",
 
   // Business
   "/tools/freelancer-scope-guard",
+  "/tools/stamp-generator",
   "/tools/barcode-generator",
   "/tools/qr-code-generator",
   "/tools/wifi-qr-code-generator",
@@ -168,9 +179,6 @@ const standaloneTools = [
   "/tools/bulk-barcode-generator",
   "/tools/qr-code-scanner",
   "/tools/barcode-scanner",
-
-  // Woodworking
-  "/tools/board-feet-calculator",
 
   // Pets
   "/tools/exotic-pet-nutrition-calculator",
