@@ -10,7 +10,7 @@ const standaloneTools = [
   // Astronomy & Night Sky
   "/tools/star-counter",
 
-  // Device Tests
+  // Device Tests & Internet Tools
   "/tools/keyboard-tester",
   "/tools/mouse-tester",
   "/tools/webcam-test",
@@ -18,6 +18,7 @@ const standaloneTools = [
   "/tools/speaker-test",
   "/tools/dead-pixel-test",
   "/tools/cps-test",
+  "/tools/internet-speed-test",
 
   // Everyday Tools
   "/tools/age-calculator",
@@ -41,6 +42,9 @@ const standaloneTools = [
   "/tools/date-time-converter",
   "/tools/gst-calculator",
   "/tools/sip-calculator",
+  "/tools/percentage-calculator",
+  "/tools/emi-calculator",
+  "/tools/scientific-calculator",
 
   // AI & Image Tools
   "/tools/ai-old-photo-restorer",
@@ -159,6 +163,7 @@ const standaloneTools = [
   "/tools/css-gradient-generator",
   "/tools/cron-expression-builder",
   "/tools/placeholder-image-generator",
+  "/tools/sha256-checksum-generator",
 
   // Creators
   "/tools/photo-to-coloring-page-converter",

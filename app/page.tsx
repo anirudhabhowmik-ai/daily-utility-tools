@@ -24,6 +24,11 @@ const allTools: Tool[] = [
 
   // Device Tests
   {
+    title: "Internet Speed Test",
+    category: "Device Tests",
+    href: "/tools/internet-speed-test",
+  },
+  {
     title: "Keyboard Tester",
     category: "Device Tests",
     href: "/tools/keyboard-tester",
@@ -156,6 +161,21 @@ const allTools: Tool[] = [
     title: "SIP Calculator",
     category: "Converters & Calculators",
     href: "/tools/sip-calculator",
+  },
+  {
+    title: "Percentage Calculator",
+    category: "Converters & Calculators",
+    href: "/tools/percentage-calculator",
+  },
+  {
+    title: "EMI Calculator",
+    category: "Converters & Calculators",
+    href: "/tools/emi-calculator",
+  },
+  {
+    title: "Scientific Calculator",
+    category: "Converters & Calculators",
+    href: "/tools/scientific-calculator",
   },
 
   // AI & Image Tools
@@ -674,6 +694,11 @@ const allTools: Tool[] = [
     title: "Placeholder Image Generator",
     category: "Developer Tools",
     href: "/tools/placeholder-image-generator",
+  },
+  {
+    title: "SHA256 Checksum Generator",
+    category: "Developer Tools",
+    href: "/tools/sha256-checksum-generator",
   },
 
   // Creators
