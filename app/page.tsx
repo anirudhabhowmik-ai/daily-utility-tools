@@ -63,6 +63,21 @@ const allTools: Tool[] = [
     category: "Device Tests",
     href: "/tools/cps-test",
   },
+  {
+    title: "Gamepad Tester",
+    category: "Device Tests",
+    href: "/tools/gamepad-tester",
+  },
+  {
+    title: "Monitor Refresh Rate Test",
+    category: "Device Tests",
+    href: "/tools/refresh-rate-test",
+  },
+  {
+    title: "Touch Screen Test",
+    category: "Device Tests",
+    href: "/tools/touch-screen-test",
+  },
 
   // Everyday Tools
   {
@@ -279,6 +294,21 @@ const allTools: Tool[] = [
     category: "AI & Image Tools",
     href: "/tools/image-upscaler",
   },
+  {
+    title: "EXIF Metadata Viewer",
+    category: "Image Privacy & Design",
+    href: "/tools/exif-metadata-viewer",
+  },
+  {
+    title: "Image Metadata Remover",
+    category: "Image Privacy & Design",
+    href: "/tools/image-metadata-remover",
+  },
+  {
+    title: "Image Color Palette Generator",
+    category: "Image Privacy & Design",
+    href: "/tools/image-color-palette-generator",
+  },
 
   // Media Tools
   {
@@ -305,6 +335,41 @@ const allTools: Tool[] = [
     title: "MP3 Cutter",
     category: "Media Tools",
     href: "/tools/mp3-cutter",
+  },
+  {
+    title: "Video Trimmer",
+    category: "Media Tools",
+    href: "/tools/video-trimmer",
+  },
+  {
+    title: "Video Speed Changer",
+    category: "Media Tools",
+    href: "/tools/video-speed-changer",
+  },
+  {
+    title: "Mute Video Online",
+    category: "Media Tools",
+    href: "/tools/mute-video",
+  },
+  {
+    title: "Rotate Video Online",
+    category: "Media Tools",
+    href: "/tools/rotate-video",
+  },
+  {
+    title: "Audio Joiner",
+    category: "Media Tools",
+    href: "/tools/audio-joiner",
+  },
+  {
+    title: "Audio Volume Booster",
+    category: "Media Tools",
+    href: "/tools/audio-volume-booster",
+  },
+  {
+    title: "Audio Speed Changer",
+    category: "Media Tools",
+    href: "/tools/audio-speed-changer",
   },
 
   // Text & Writing
@@ -699,6 +764,43 @@ const allTools: Tool[] = [
     title: "SHA256 Checksum Generator",
     category: "Developer Tools",
     href: "/tools/sha256-checksum-generator",
+  },
+  {
+    title: "Font Viewer",
+    category: "Developer Tools",
+    href: "/tools/font-viewer",
+  },
+  {
+    title: "Hex Viewer",
+    category: "Developer Tools",
+    href: "/tools/hex-viewer",
+  },
+
+  // File & Data Tools
+  {
+    title: "CSV Viewer & Editor",
+    category: "File & Data Tools",
+    href: "/tools/csv-viewer-editor",
+  },
+  {
+    title: "CSV Merger",
+    category: "File & Data Tools",
+    href: "/tools/csv-merger",
+  },
+  {
+    title: "CSV Splitter",
+    category: "File & Data Tools",
+    href: "/tools/csv-splitter",
+  },
+  {
+    title: "ZIP Extractor",
+    category: "File & Data Tools",
+    href: "/tools/zip-extractor",
+  },
+  {
+    title: "ZIP Creator",
+    category: "File & Data Tools",
+    href: "/tools/zip-creator",
   },
 
   // Creators

@@ -19,6 +19,9 @@ const standaloneTools = [
   "/tools/dead-pixel-test",
   "/tools/cps-test",
   "/tools/internet-speed-test",
+  "/tools/gamepad-tester",
+  "/tools/refresh-rate-test",
+  "/tools/touch-screen-test",
 
   // Everyday Tools
   "/tools/age-calculator",
@@ -67,6 +70,9 @@ const standaloneTools = [
   "/tools/background-remover",
   "/tools/image-to-text-ocr",
   "/tools/image-upscaler",
+  "/tools/exif-metadata-viewer",
+  "/tools/image-metadata-remover",
+  "/tools/image-color-palette-generator",
 
   // Media Tools
   "/tools/screen-recorder",
@@ -74,6 +80,13 @@ const standaloneTools = [
   "/tools/mp4-to-mp3-converter",
   "/tools/video-compressor",
   "/tools/mp3-cutter",
+  "/tools/video-trimmer",
+  "/tools/video-speed-changer",
+  "/tools/mute-video",
+  "/tools/rotate-video",
+  "/tools/audio-joiner",
+  "/tools/audio-volume-booster",
+  "/tools/audio-speed-changer",
 
   // Text & Writing
   "/tools/fancy-text-generator",
@@ -164,6 +177,17 @@ const standaloneTools = [
   "/tools/cron-expression-builder",
   "/tools/placeholder-image-generator",
   "/tools/sha256-checksum-generator",
+
+  // File & Data Tools
+  "/tools/csv-viewer-editor",
+  "/tools/csv-merger",
+  "/tools/csv-splitter",
+  "/tools/zip-extractor",
+  "/tools/zip-creator",
+
+  // Additional Developer & Design Tools
+  "/tools/font-viewer",
+  "/tools/hex-viewer",
 
   // Creators
   "/tools/photo-to-coloring-page-converter",
